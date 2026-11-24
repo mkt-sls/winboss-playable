@@ -13,7 +13,8 @@ A single-file HTML5 playable ad for TikTok. The player spins a blue wheel (lands
 
 - Zip is well under 5 MB.
 - `index.html` and `config.json` sit at the zip root.
-- Uses the TikTok Playable SDK (`Playable-sdk.js`).
+- Uses the TikTok Playable SDK (`playable-sdk.js`).
+- The SDK URL is case-sensitive and all lowercase (`.../playable/sdk/playable-sdk.js`); the capital-P form shown in TikTok's help page returns 404. Check it returns 200 before packaging.
 - The CTA calls `window.openAppStore()`.
 - No other external requests (images are embedded as data URIs).
 
