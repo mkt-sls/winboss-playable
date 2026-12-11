@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<!-- ADR-0003: the one orientation tag is written by build.py from ORIENTATION -->
+<!--ORIENTATION-->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WinBoss - Răzuiește și câștigă</title>
+<!-- ADR-0002: exitapi.js is a literal script in <head> and the only external request -->
+<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>
+<style>
+/* Live text only on buttons (ADR-0006): Montserrat SemiBold for "Răzuiește automat" (Figma 70:7867),
+   Montserrat Bold for the CTA (Figma: Gotham Pro Bold, not embeddable). Other text comes in as images */
+@font-face{font-family:"WB6";font-weight:600;src:url({{font:M600.woff2}}) format("woff2")}
+@font-face{font-family:"WB7";font-weight:700;src:url({{font:M700.woff2}}) format("woff2")}
+:root{--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});
+--gold:linear-gradient(180deg,#f8f0b6 0%,#dec48c 45%,#a68048 100%)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#01153d;touch-action:none}
+body{position:fixed;inset:0;color:#fff;font-family:Arial,sans-serif}
+/* ADR-0005: the letterbox shows a blurred copy of the art */
+#backdrop{position:absolute;inset:-40px;background:var(--bgP) center/cover no-repeat;filter:blur(18px) brightness(.55)}
+.L #backdrop{background-image:var(--bgL)}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+/* ADR-0005: portrait = Figma mobile 375x728 at 2x, landscape = Figma desktop 1920x1080 at 1x (also in STAGE below) */
+#stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bgP) 0 0/100% 100% no-repeat;transition:filter .35s}
+.P #stage{width:750px;height:1456px;margin:-728px 0 0 -375px}
+.L #stage{width:1920px;height:1080px;margin:-540px 0 0 -960px;background-image:var(--bgL)}
+/* pop-up open: the game blurs and darkens behind it (Figma "dim"). filter on the layer, not backdrop-filter (ADR-0005) */
+.won #stage,.won #backdrop{filter:blur(10px) brightness(.55)}
+
+/* ---------- header: WinBoss serif logo (ADR-0007) and the title image (Figma 70:7341, Gotham Pro with glow) ---------- */
+#logo{z-index:5}
+.L #logo{left:810px;top:22px;width:300px;height:69.2px}
+.P #logo{left:238px;top:44px;width:276px;height:64px}
+/* title.png is 1160x155 for a 1116x110 node: the glow adds 22 px each side */
+.L #title{left:379.5px;top:80.7px;width:1160px;height:155px}
+.P #title{left:26.8px;top:172.5px;width:696.5px;height:93px}
+
+/* ---------- the scratch card: one 856x600 box (Figma Frame 12), scaled to 686x480 in portrait ---------- */
+#hint{z-index:4}
+.L #hint{left:604.8px;top:810px;width:711px;height:97px}
+.P #hint{left:64px;top:780px;width:623px;height:85px}
+#card{z-index:6;width:856px;height:600px;transform-origin:0 0}
+.L #card{left:531.8px;top:237px}
+.P #card{left:32px;top:324px;transform:scale(.80140)}
+#card .base{position:absolute;left:0;top:0;width:856px;height:600px}
+.sym{position:absolute;width:170.9px;height:170.9px;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .4s,filter .4s}
+.sym img{width:100%;height:100%}
+/* the coin render carries its shadow: 440 px for a 400 px symbol */
+.sym.coin img{width:110%;height:110%;margin:-5%}
+#foil{position:absolute;left:0;top:0;width:856px;height:600px;cursor:pointer;touch-action:none;transition:opacity .5s}
+#foil.gone{opacity:0;pointer-events:none}
+/* after the reveal: the three 200 ROTIRI coins pulse, the others step back */
+.revealed .sym:not(.coin){opacity:.45;filter:saturate(.5)}
+.revealed .sym.coin{transform:scale(1.12);animation:coin 1s ease-in-out .45s infinite alternate}
+@keyframes coin{from{filter:drop-shadow(0 0 0 rgba(252,240,151,0))}to{filter:drop-shadow(0 0 22px rgba(252,240,151,.95))}}
+
+/* ---------- "Răzuiește automat" (Figma 70:7867, 314x63), a glass pill with a gold icon ---------- */
+#auto{z-index:8;left:50%;display:flex;align-items:center;gap:14px;padding:10px 26px 10px 10px;border-radius:999px;cursor:pointer;
+border:1.5px solid rgba(255,255,255,.18);-webkit-appearance:none;appearance:none;white-space:nowrap;transform-origin:50% 0;
+background:linear-gradient(rgba(8,10,26,.62),rgba(8,10,26,.62)),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.18),0 8px 10px rgba(0,0,0,.35);
+color:#f0ece4;font:600 22px/1 "WB6","Montserrat",Arial,sans-serif;letter-spacing:.44px;transition:opacity .3s}
+.L #auto{top:919px;transform:translateX(-50%) scale(1.15)}
+.P #auto{top:894px;transform:translateX(-50%) scale(1.3)}
+#auto i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center}
+#auto i svg{width:20px;height:20px;display:block}
+/* ADR-0008: 44 px at 480x320 (stage x0.25, button x1.15): the rim reaches 50 px above and below */
+#auto::after{content:"";position:absolute;left:-20px;right:-20px;top:-50px;bottom:-50px}
+#auto[disabled]{opacity:0;pointer-events:none}
+
+/* ---------- licence: on the game screen AND in the pop-up (ADR-0007) ---------- */
+#lic{z-index:6}
+.L #lic{left:680px;top:1022px;width:560px;height:25.6px}
+.P #lic{left:115px;top:1406px;width:520px;height:23.8px}
+
+/* ---------- pop-up (Figma 70:7783, 664.6 wide): outside #stage, fixed to the viewport, scaled by the stage scale
+   (ADR-0005). No close button. ---------- */
+#pop{position:fixed;inset:0;z-index:40;display:none;opacity:0;background:rgba(0,0,0,.25);transition:opacity .35s}
+#pop.show{display:block}
+#pop.vis{opacity:1}
+.card2{position:absolute;left:50%;top:50%;width:664.6px;padding:57.2px 44px 48.4px;text-align:center;border-radius:48.4px;background:#111114;
+border:2.2px solid rgba(255,255,255,.1);box-shadow:0 30.8px 88px rgba(0,0,0,.55);overflow:hidden;
+display:flex;flex-direction:column;align-items:center;
+transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#pop.vis .card2{transform:translate(-50%,-50%) scale(var(--ps,1))}
+.card2 .glow{position:absolute;left:5.1px;top:48.2px;width:625.4px;height:285px;border-radius:50%;background:rgba(222,190,120,.28);filter:blur(49.5px)}
+.card2 img{position:relative}
+.card2 .pt{width:387px;height:33px}
+/* pop_offer.png = 200 ROTIRI / FĂRĂ DEPUNERE / + 2 MIN. ROTIRI & 25 RON FREEBET (Figma 70:7786, brief offer) */
+.card2 .offer{width:572px;height:225px;margin-top:34px}
+/* ADR-0007: one button style, gold, "Revendică bonusul" */
+.btn{display:block;width:100%;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:30.8px;background:var(--gold);
+color:#0e0e10;font:700 36px/1 "WB7","Montserrat",Arial,sans-serif;text-transform:uppercase;position:relative;
+margin-top:76.8px;padding:33px 35.2px;white-space:nowrap;box-shadow:0 10px 30px rgba(247,195,96,.25);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+/* ADR-0008: the CTA is 102 px tall, x0.25 at 480x320 = 25.5 px; 40 px of rim each side brings it past 44 */
+.btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-40px;bottom:-40px}
+.card2 .lic2{width:469px;height:21.5px;margin-top:28px;opacity:.9}
+/* ADR-0004: sound toggle, fixed top-right of the viewport, 44 px, above the pop-up */
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;width:44px;height:44px;
+padding:0;border-radius:50%;border:1px solid rgba(225,190,118,.7);background:rgba(1,21,61,.55);cursor:pointer;
+display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+#snd svg{width:22px;height:22px;display:block}
+#snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}
+/* ADR-0005: on landscape phones (844x390 is stage x0.36) the Figma hint text is 8 px and the button 26 px tall.
+   Only there: hint x1.25, button x1.45, both moved down, the licence to the bottom edge */
+@media (orientation:landscape) and (max-height:540px){
+.L #hint{left:516px;top:810px;width:888px;height:121px}
+.L #auto{top:943px;transform:translateX(-50%) scale(1.45)}
+.L #lic{left:700px;top:1046px;width:520px;height:23.8px}
+}
+@media (prefers-reduced-motion:reduce){.btn,.revealed .sym.coin{animation:none!important}}
+</style>
+</head>
+<body class="P">
+<div id="backdrop"></div>
+<div id="stage">
+  <img id="logo" class="abs" alt="WinBoss" src="{{img:logo.png}}">
+  <img id="title" class="abs" alt="Răzuiește și câștigă" src="{{img:title.png}}">
+  <img id="hint" class="abs" alt="Găsește 3 simboluri identice și ia bonusul!" src="{{img:hint.png}}">
+  <div id="card" class="abs">
+    <img class="base" alt="" src="{{img:card_base.png}}">
+    <div id="syms"></div>
+    <canvas id="foil" width="856" height="600" role="img" aria-label="Card de răzuit: trage cu degetul peste el"></canvas>
+  </div>
+  <button id="auto" class="abs"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1b1407" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4"></path><path d="M5 3v4h4"></path><path d="M4 13a8 8 0 0 0 14.6 4.4"></path><path d="M19 21v-4h-4"></path></svg></i>Răzuiește automat</button>
+  <img id="lic" class="abs" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+</div>
+<button id="snd" aria-label="Sunet oprit / pornit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e3b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e3b3"></path><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button>
+<div id="pop">
+  <div class="card2">
+    <div class="glow"></div>
+    <img class="pt" alt="Felicitări! Ai câștigat" src="{{img:pop_title.png}}">
+    <img class="offer" alt="200 rotiri fără depunere + 2 min. rotiri și 25 RON freebet" src="{{img:pop_offer.png}}">
+    <button class="btn cta">Revendică bonusul</button>
+    <img class="lic2" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+/* STAGE sizes must match the CSS above */
+var STAGE={P:[750,1456],L:[1920,1080]};
+var stage=document.getElementById("stage"), pop=document.getElementById("pop"), card=document.getElementById("card");
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lay="P", kStage=1, state="play";
+function later(ms,f){setTimeout(f,RM?Math.min(ms,250):ms)}
+
+/* ---------- game ----------
+   ADR-0008: the result is fixed in code. Under the foil: cherry, 200 ROTIRI, bell / 200 ROTIRI, seven, 200 ROTIRI
+   (Figma "2 · revealed"). State machine: "play" -> "won"; taps after the win do nothing. */
+var SRC={cherry:"{{img:s_cherry.png}}",coin:"{{img:s_coin.png}}",bell:"{{img:s_bell.png}}",seven:"{{img:s_seven.png}}"};
+var GRID=[["cherry","coin","bell"],["coin","seven","coin"]];
+/* symbol top-left in card units, from Figma Frame 6: cells 256.4 apart, symbol 170.9 inside */
+var COLX=[90.6,342.7,594.0], ROWY=[88.0,341.9];
+var syms=document.getElementById("syms");
+GRID.forEach(function(row,r){row.forEach(function(name,c){
+  var d=document.createElement("div"); d.className="sym "+name; d.style.left=COLX[c]+"px"; d.style.top=ROWY[r]+"px";
+  var im=document.createElement("img"); im.alt=name==="coin"?"200 rotiri":""; im.src=SRC[name]; d.appendChild(im); syms.appendChild(d);
+});});
+
+/* foil = the Figma "1 · scratch" card drawn on a canvas; scratching erases it inside the inner rectangle only,
+   so the gold frame stays. Coverage is tracked on a 24x16 grid of the inner area, no getImageData needed. */
+var cv=document.getElementById("foil"), cx=cv.getContext("2d"), foilImg=new Image();
+var IN={x:22.2,y:22.2,w:812,h:556,r:30}, GW=24, GH=16, hit=new Uint8Array(GW*GH), nHit=0, BRUSH=46, DONE=.55;
+foilImg.onload=function(){cx.drawImage(foilImg,0,0,856,600);};
+foilImg.src="{{img:card_scratch.png}}";
+function clipInner(){
+  var x=IN.x,y=IN.y,w=IN.w,h=IN.h,r=IN.r;
+  cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r);
+  cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); cx.clip();
+}
+function mark(x,y){
+  var gx0=Math.floor((x-BRUSH-IN.x)/IN.w*GW), gx1=Math.floor((x+BRUSH-IN.x)/IN.w*GW),
+      gy0=Math.floor((y-BRUSH-IN.y)/IN.h*GH), gy1=Math.floor((y+BRUSH-IN.y)/IN.h*GH);
+  for(var gy=Math.max(0,gy0);gy<=Math.min(GH-1,gy1);gy++)for(var gx=Math.max(0,gx0);gx<=Math.min(GW-1,gx1);gx++){
+    var i=gy*GW+gx; if(!hit[i]){hit[i]=1;nHit++;}}
+}
+var lastSnd=0;
+function scratch(x0,y0,x1,y1){
+  cx.save(); clipInner(); cx.globalCompositeOperation="destination-out";
+  cx.lineCap="round"; cx.lineJoin="round"; cx.lineWidth=BRUSH*2;
+  cx.beginPath(); cx.moveTo(x0,y0); cx.lineTo(x1+.01,y1); cx.stroke(); cx.restore();
+  var n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/(BRUSH*.5)));
+  for(var k=0;k<=n;k++)mark(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n);
+  var now=Date.now(); if(now-lastSnd>85){lastSnd=now; sfx("scratch",.9+Math.random()*.25);}
+  if(nHit/(GW*GH)>=DONE)reveal();
+}
+/* pointer position in card units: the card box is 856x600 whatever the stage scale */
+function pt(e){var b=cv.getBoundingClientRect(); return [(e.clientX-b.left)*856/b.width,(e.clientY-b.top)*600/b.height];}
+var drag=null;
+cv.addEventListener("pointerdown",function(e){
+  if(state!=="play"||autoOn)return; e.preventDefault(); unlock();
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  drag=pt(e); scratch(drag[0],drag[1],drag[0],drag[1]);
+});
+cv.addEventListener("pointermove",function(e){
+  if(!drag||state!=="play")return; var p=pt(e); scratch(drag[0],drag[1],p[0],p[1]); drag=p;
+});
+function up(){drag=null;}
+cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up); cv.addEventListener("lostpointercapture",up);
+
+/* "Răzuiește automat": a zig-zag stroke over the card in about 1.4 s, then the reveal */
+var autoBtn=document.getElementById("auto"), autoOn=false;
+autoBtn.addEventListener("click",function(){
+  if(state!=="play"||autoOn)return; autoOn=true; unlock(); sfx("tap"); autoBtn.disabled=true;
+  var P=[], rows=5, i;
+  for(i=0;i<=rows;i++){var y=IN.y+40+(IN.h-80)*i/rows; P.push(i%2?[IN.x+IN.w-40,y]:[IN.x+40,y]); P.push(i%2?[IN.x+40,y]:[IN.x+IN.w-40,y]);}
+  var seg=0, t0=0, SEG=RM?40:120;
+  (function step(ts){
+    if(state!=="play")return;
+    if(!t0)t0=ts; var u=Math.min(1,(ts-t0)/SEG), a=P[seg], b=P[seg+1];
+    var x=a[0]+(b[0]-a[0])*u, y=a[1]+(b[1]-a[1])*u; scratch(step.px||a[0],step.py||a[1],x,y); step.px=x; step.py=y;
+    if(u>=1){seg++; t0=0; step.px=step.py=0; if(seg>=P.length-1){reveal();return;}}
+    requestAnimationFrame(step);
+  })(0);
+});
+
+function reveal(){
+  if(state!=="play")return; state="won"; drag=null; autoBtn.disabled=true;
+  cv.className="gone"; sfx("whoosh");
+  later(450,function(){card.className="abs revealed"; sfx("win");});
+  later(1900,openPop);
+}
+
+/* ---------- sound (ADR-0004): synthesised in code, AudioContext created on the first tap, no music.
+   SYN is the template's block (glass-bell pop-up) plus "scratch", a short band-passed noise. ---------- */
+/*SYN-START*/
+var SYN=(function(){
+  var TAU=Math.PI*2, seed=11;
+  function rnd(){seed=(seed*16807)%2147483647; return seed/1073741823.5-1;}
+  /* state-variable band-pass filter, for noise swells */
+  function bp(){var lo=0,ba=0; return function(v,fc,sr,q){var f=2*Math.sin(Math.PI*Math.min(fc,sr/6)/sr);
+    lo+=f*ba; var hi=v-lo-q*ba; ba+=f*hi; return ba;};}
+  /* a struck metal or glass partial set: [freq, amp, decay s] */
+  function ring(t,parts,mul){var v=0;for(var i=0;i<parts.length;i++){var p=parts[i];
+    v+=p[1]*Math.sin(TAU*p[0]*(mul||1)*t)*Math.exp(-t/p[2]);}return v;}
+  /* short high blips, the "sparkle" in the pop-up */
+  function sparkles(count,from,to,lo,hi){var s=[];for(var i=0;i<count;i++)
+    s.push([from+(to-from)*(i+.5*(rnd()+1))/count, lo+(hi-lo)*.5*(rnd()+1), .35+.3*rnd()]);return s;}
+  function spark(t,s){var v=0;for(var i=0;i<s.length;i++){var dt=t-s[i][0];
+    if(dt>=0&&dt<.25)v+=s[i][2]*Math.sin(TAU*s[i][1]*dt)*Math.exp(-dt/.045)*Math.min(1,dt/.002);}return v;}
+  var COIN=[[1,1,.5],[2.01,.35,.25],[3.02,.18,.12],[4.17,.08,.06]];
+  var FX={
+    tap:[.09,function(x,sr,n){for(var i=0;i<n;i++){var t=i/sr;
+      x[i]=Math.exp(-t/.011)*(Math.sin(TAU*1900*t)+.45*Math.sin(TAU*3800*t))+(t<.002?.6*rnd():0);}}],
+    /* scratch: 90 ms of grainy noise around 3 kHz with a fast attack, a coin on foil */
+    scratch:[.09,function(x,sr,n){var f=bp();for(var i=0;i<n;i++){var t=i/sr, e=Math.min(1,t/.006)*Math.exp(-t/.035);
+      x[i]=e*f(rnd()*(rnd()>.6?1:.35),2600+900*Math.sin(TAU*31*t),sr,.6);}}],
+    whoosh:[.5,function(x,sr,n){var f=bp();for(var i=0;i<n;i++){var t=i/sr, u=t/.5,
+      e=Math.pow(Math.sin(Math.PI*Math.min(1,u)),2); x[i]=e*f(rnd(),500+1500*Math.sin(Math.PI*u),sr,.9);}}],
+    win:[1.3,function(x,sr,n){var S=sparkles(8,.15,.9,3000,6500);
+      for(var i=0;i<n;i++){var t=i/sr, v=.7*ring(t,[[988,1,.06],[1976,.3,.04]]);
+        if(t>=.085)v+=ring(t-.085,COIN,1319); x[i]=v+.25*spark(t,S);}}],
+    /* pop-up: a quick rising run of four glass bells (C6 E6 G6 C7), then the C-major chord rings out over a
+       soft low C; pure bell tones, no buzzy harmonics or vibrato */
+    fanfare:[2.2,function(x,sr,n){var RUN=[1046.5,1318.5,1567.98,2093], CH=[1046.5,1318.5,1567.98],
+        B=[[1,1,.35],[2,.2,.18],[3,.07,.09]], BL=[[1,1,.9],[2,.15,.4],[3,.05,.2]], S=sparkles(12,.3,1.6,3200,6000);
+      for(var i=0;i<n;i++){var t=i/sr, v=0, k, dt;
+        for(k=0;k<4;k++){dt=t-k*.075; if(dt>=0)v+=.7*Math.min(1,dt/.003)*ring(dt,B,RUN[k]);}
+        dt=t-.3; if(dt>=0){var a=Math.min(1,dt/.004);
+          for(k=0;k<3;k++)v+=.45*a*ring(dt,BL,CH[k]);
+          v+=.35*Math.min(1,dt/.03)*Math.sin(TAU*523.25*dt)*Math.exp(-dt/.7);}
+        x[i]=v+.2*spark(t,S);}}]
+  };
+  /* render(name, sampleRate) -> Float32Array, peak 0.9, 15 ms fade-out */
+  return function(name,sr){var fx=FX[name], n=Math.ceil(fx[0]*sr), x=new Float32Array(n), pk=0, i;
+    fx[1](x,sr,n); var fo=Math.round(.015*sr);
+    for(i=0;i<fo;i++)x[n-1-i]*=i/fo;
+    for(i=0;i<n;i++)pk=Math.max(pk,Math.abs(x[i])); if(pk>0)for(i=0;i<n;i++)x[i]*=.9/pk;
+    return x;};
+})();
+/*SYN-END*/
+var VOL={tap:.55,scratch:.22,whoosh:.4,win:.75,fanfare:.6};
+var BUF={}, AC=null, master=null, muted=false;
+function build(name){
+  if(BUF[name]||!AC)return BUF[name];
+  try{var x=SYN(name,AC.sampleRate), b=AC.createBuffer(1,x.length,AC.sampleRate);
+    b.getChannelData(0).set(x); BUF[name]=b;}catch(e){}
+  return BUF[name];
+}
+function unlock(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);}catch(e){AC=null;return;}
+  /* the first sounds now, the rest one per frame so the first tap does not stutter */
+  build("tap"); build("scratch"); var rest=["whoosh","win","fanfare"];
+  (function next(){if(rest.length){build(rest.shift()); setTimeout(next,16);}})();
+}
+function sfx(name,rate){
+  if(!AC||muted||!build(name))return;
+  try{
+    var s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[name];
+    if(rate)s.playbackRate.value=rate; g.gain.value=VOL[name];
+    s.connect(g); g.connect(master); s.start(AC.currentTime+.005);
+  }catch(e){}
+}
+var sndBtn=document.getElementById("snd");
+sndBtn.addEventListener("click",function(e){
+  e.stopPropagation(); unlock(); muted=!muted;
+  if(master)master.gain.setTargetAtTime(muted?0:1,AC.currentTime,.02);
+  sndBtn.className=muted?"off":""; sndBtn.setAttribute("aria-pressed",muted?"true":"false");
+});
+document.addEventListener("pointerdown",unlock,true);
+document.addEventListener("visibilitychange",function(){if(AC){document.hidden?AC.suspend():AC.resume();}});
+
+/* ---------- pop-up ---------- */
+function openPop(){sfx("fanfare"); document.body.classList.add("won"); pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";}
+/* card in stage units: Figma size in portrait, up to 1.2x in landscape (small phones read it better), kept inside the game frame */
+function sizePop(){
+  if(!pop.className)return;
+  var c=pop.firstElementChild, s=STAGE[lay];
+  var ps=Math.max(.5,Math.min(lay==="L"?1.2:1,(s[0]*.94)/c.offsetWidth,(s[1]*.92)/c.offsetHeight));
+  pop.style.setProperty("--ps",(ps*kStage).toFixed(4));
+}
+/* ADR-0002: the only way out of the ad */
+function exit(){
+  try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
+  console.log("[WB] ExitApi not available (local preview)");
+}
+pop.querySelector(".cta").addEventListener("click",function(){sfx("tap"); exit();});
+
+/* ---------- fit: contain the stage in the viewport; the orientation picks the layout ---------- */
+function fit(){
+  var w=window.innerWidth||document.documentElement.clientWidth, h=window.innerHeight||document.documentElement.clientHeight;
+  lay=w>h?"L":"P"; document.body.classList.remove("P","L"); document.body.classList.add(lay);
+  var s=STAGE[lay]; kStage=Math.min(w/s[0],h/s[1]);
+  stage.style.transform="scale("+kStage+")";
+  /* fade the stage into the backdrop on the letterboxed sides, so there is no hard seam */
+  var side=w/s[0]>h/s[1], gap=(side?w-s[0]*kStage:h-s[1]*kStage)>2;
+  var m=gap?"linear-gradient("+(side?"to right":"to bottom")+",transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)":"none";
+  stage.style.webkitMaskImage=m; stage.style.maskImage=m;
+  sizePop();
+}
+window.addEventListener("resize",fit); window.addEventListener("orientationchange",function(){setTimeout(fit,120)});
+fit();
+/* preview only: #pop opens the pop-up at once, #revealed shows the card scratched */
+if(/pop|revealed/.test(location.hash))autoBtn.disabled=true;
+if(/pop/.test(location.hash)){state="won"; cv.className="gone"; card.className="abs revealed"; openPop();}
+else if(/revealed/.test(location.hash)){state="won"; cv.className="gone"; card.className="abs revealed";}
+})();
+</script>
+</body>
+</html>
