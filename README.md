@@ -88,7 +88,7 @@ Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080
 ## Files
 
 - `google-ads-cups/index.html` - the playable, every asset inlined.
-- `google-ads-cups/winboss-cups-google-playable.zip` - the upload file (`index.html` at the zip root), about 0.9 MB.
+- `google-ads-cups/32585 - [Winboss][HTML5][Ads] - Cups.zip` - the upload file (`index.html` at the zip root), about 0.9 MB.
 - `google-ads-cups/build/` - `template.html`, `build.py`, `prep_assets.py`, `compose_offer.py` and the prepared `assets/`.
 
 ## Rebuild

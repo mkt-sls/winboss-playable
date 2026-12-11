@@ -1,7 +1,7 @@
 """Inline every asset into one HTML file and zip it for Google Ads (cups / AlbaNeagra playable).
 
   python -I google-ads-cups/build/build.py </dev/null
-  -> google-ads-cups/index.html + google-ads-cups/winboss-cups-google-playable.zip
+  -> google-ads-cups/index.html + google-ads-cups/32585 - [Winboss][HTML5][Ads] - Cups.zip
 Preview shortcuts in the URL hash: #pick (skip to the choice), #pop (pop-up at once).
 """
 import base64, os, re, zipfile
@@ -20,7 +20,7 @@ html = re.sub(r'\{\{(?:img|font|snd):([\w.]+)\}\}', lambda m: uri(m.group(1)), h
 assert '{{' not in html, 'unresolved placeholder'
 out = os.path.join(OUTDIR, 'index.html')
 open(out, 'w', encoding='utf-8', newline='\n').write(html)
-z = os.path.join(OUTDIR, 'winboss-cups-google-playable.zip')
+z = os.path.join(OUTDIR, '32585 - [Winboss][HTML5][Ads] - Cups.zip')
 with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
     zf.write(out, 'index.html')
 print('index.html', os.path.getsize(out), 'zip', os.path.getsize(z))
