@@ -123,6 +123,10 @@ FASC, FDESC = 0.968, 0.251   # font ascent / descent (line box)
 W_R, W_G = 3.421875, 5.16875  # ink width of ROTIRI / GRATUITE
 L_R, L_G = 0.078125, 0.03125  # left side bearing (ink starts this far right of the text origin)
 BIG, BIG_LH, GAP = 76.0, 80.0, 6.0   # "300" size and line-height (unchanged), gap between ROTIRI and GRATUITE
+# final pop-up: "7 MINUTE" (kept at 46px / 54px line, top 210) and "DE ROTIRI GRATUITE" set to the same ink width
+W_7, L_7, ADV_7, ASC_7 = 4.995375, 0.015625, 5.057, 0.703125   # "7 MINUTE": ink width, left bearing, advance, ink ascent
+W_D, L_D, ADV_D = 10.762875, 0.078125, 10.887                    # "DE ROTIRI GRATUITE"
+M7_SIZE, M7_LH, M7_TOP, M_GAP = 46.0, 54.0, 210.0, 20.0           # M_GAP = ink gap between the two lines (as before)
 
 
 def offer_css():
@@ -133,10 +137,23 @@ def offer_css():
     r = (h - GAP) / (CAP * (1 + W_R / W_G))
     g = r * W_R / W_G
 
-    def ink_top(size, lh):   # distance from the top of the line box to the top of the ink
-        return (lh - (FASC + FDESC) * size) / 2 + FASC * size - ASC * size
+    def ink_top(size, lh, asc=ASC):   # distance from the top of the line box to the top of the ink
+        return (lh - (FASC + FDESC) * size) / 2 + FASC * size - asc * size
+
+    def centre_fix(size, w, left, adv):   # move the ink (not the advance box) to the centre of the card
+        return ((adv - left - w) - left) * size / 2
 
     f = lambda v: f"{v:.3f}".rstrip("0").rstrip(".") + "px"
+    d = M7_SIZE * W_7 / W_D
+    m7_ink_bottom = M7_TOP + ink_top(M7_SIZE, M7_LH, ASC_7) + (ASC_7 + CAP - ASC) * M7_SIZE
+    minute_css = (
+        "\n/* final pop-up: DE ROTIRI GRATUITE bold and exactly as wide as 7 MINUTE "
+        f"({d:.2f}px vs 46px), {M_GAP:g}px below it; both inks centred on the card */\n"
+        ".b2p{font-family:WBM700}\n"
+        f".b2a{{font-family:WBM700;left:{f(centre_fix(M7_SIZE, W_7, L_7, ADV_7))}}}\n"
+        f".b2b{{font-family:WBM700;font-weight:700;font-size:{f(d)};line-height:{f(d)};"
+        f"top:{f(m7_ink_bottom + M_GAP - ink_top(d, d))};left:{f(centre_fix(d, W_D, L_D, ADV_D))}}}"
+    )
     return (
         "/* 300 | ROTIRI / GRATUITE (Google Ads): ROTIRI and GRATUITE share one ink width, and the two lines plus the gap\n"
         f"   are exactly as tall as the ink of 300 ({h:.2f}px). ROTIRI {r:.2f}px, GRATUITE {g:.2f}px, gap {GAP:g}px. */\n"
@@ -147,6 +164,7 @@ def offer_css():
         ".col span{position:absolute;font-family:WBM700;font-weight:700}\n"
         f".c1{{font-size:{f(r)};line-height:{f(r)};left:{f(-L_R * r)};top:{f(-ink_top(r, r))}}}\n"
         f".c2{{font-size:{f(g)};line-height:{f(g)};left:{f(-L_G * g)};top:{f(CAP * r + GAP - ink_top(g, g))}}}"
+        + minute_css
     )
 
 
