@@ -176,8 +176,13 @@ function unlock(){
   build("tap"); var rest=["whoosh","knock","lift","win","fanfare"];
   (function next(){if(rest.length){build(rest.shift()); setTimeout(next,16);}})();
 }
+/* ADR-0004: a sound plays only when the context runs, or right after a real gesture (it is starting then).
+   Otherwise it is dropped: a sound started on a suspended context waits and then plays together with every
+   other waiting sound the moment the context starts (ScratchCard, 2026-12-11: silent scratching on the phone,
+   then all the scratch sounds at once when the pop-up came) */
 function sfx(name,rate){
   if(!AC||muted||!build(name))return;
+  if(AC.state!=="running"&&Date.now()-lastGesture>400)return;
   try{
     var s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[name];
     if(rate)s.playbackRate.value=rate; g.gain.value=VOL[name];
@@ -190,7 +195,11 @@ sndBtn.addEventListener("click",function(e){
   if(master)master.gain.setTargetAtTime(muted?0:1,AC.currentTime,.02);
   sndBtn.className=muted?"off":""; sndBtn.setAttribute("aria-pressed",muted?"true":"false");
 });
-document.addEventListener("pointerdown",unlock,true);
+/* ADR-0004: browsers let audio start only on a real gesture. A finger's pointerdown is NOT one (only a mouse
+   pointerdown is); a finger counts when it lifts (pointerup, touchend) or on click. So unlock on all of them */
+var lastGesture=0;
+function gesture(e){if(e.type!=="pointerdown"||e.pointerType==="mouse")lastGesture=Date.now(); unlock();}
+["pointerdown","pointerup","touchend","click","keydown"].forEach(function(t){document.addEventListener(t,gesture,true);});
 document.addEventListener("visibilitychange",function(){if(AC){document.hidden?AC.suspend():AC.resume();}});
 
 /* ---------- pop-up ---------- */

@@ -10,9 +10,11 @@ Status: Accepted (2026-12-11), corrected the same day
 
 ## Decision
 - Either source is fine: effects synthesised in code (the `SYN` block in `template/build/template.html`, glass-bell pop-up, zero bytes) or short mp3s inlined as data URIs (mono, about 40 KB for five clips, as InGame's `build.py` does). Pick per playable; audio files never sit in the zip as separate files.
-- The AudioContext is created on the first `pointerdown`; the intro is silent. Suspend on `visibilitychange`.
+- The AudioContext is created on the first tap; the intro is silent. Suspend on `visibilitychange`.
+- Unlock on `pointerdown`, `pointerup`, `touchend`, `click` and `keydown`. On a phone a finger's `pointerdown` is not a user gesture (only a mouse `pointerdown` is); the finger counts when it lifts or clicks. `sfx()` drops a sound unless the context is running or a gesture came in the last 400 ms (`template/build/template.html`).
 - No background music.
 - 44x44 mute button, fixed top-right of the viewport (safe-area aware), above the pop-up.
 
 ## Errors this prevents
+- ScratchCard (2026-12-11): sound started only on `pointerdown`. While the first finger scratched, the context stayed suspended, every scratch sound waited, and all of them played at once when the finger lifted, around the pop-up. Tap games did not show it because their `click` handler unlocks again before the first sound.
 - Changing a working ad because of a preview message seen right after upload (see ADR-0010).
