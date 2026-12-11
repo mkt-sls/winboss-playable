@@ -9,14 +9,14 @@ import base64, os, re, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTDIR = os.path.normpath(os.path.join(HERE, '..'))
 A = os.path.join(HERE, 'assets')
-MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2'}
+MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg'}
 
 def uri(name):
     with open(os.path.join(A, name), 'rb') as f:
         return f'data:{MIME[os.path.splitext(name)[1]]};base64,' + base64.b64encode(f.read()).decode()
 
 html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
-html = re.sub(r'\{\{(?:img|font):([\w.]+)\}\}', lambda m: uri(m.group(1)), html)
+html = re.sub(r'\{\{(?:img|font|snd):([\w.]+)\}\}', lambda m: uri(m.group(1)), html)
 assert '{{' not in html, 'unresolved placeholder'
 out = os.path.join(OUTDIR, 'index.html')
 open(out, 'w', encoding='utf-8', newline='\n').write(html)
