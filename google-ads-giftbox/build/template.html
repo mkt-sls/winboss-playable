@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="ad.orientation" content="portrait,landscape">
+<meta name="ad.size" content="width=320,height=480">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WinBoss - Alege cadoul și câștigă</title>
+<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>
+<style>
+@font-face{font-family:"IN";font-weight:800;src:url({{font:I800.woff2}}) format("woff2")}
+:root{--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});--box:url({{img:box.png}});--arrow:url({{img:arrow.png}});
+--btngold:linear-gradient(180deg,#fcf5b8 0%,#d1b684 50.481%,#a38047 100%)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05021c;touch-action:manipulation}
+body{position:fixed;inset:0;color:#fff;font-family:"IN",Arial,sans-serif}
+/* backdrop: same art as the stage, cover + blurred, so letterbox bars never show a flat colour */
+#backdrop{position:absolute;inset:-40px;background:var(--bgP) center/cover no-repeat;filter:blur(18px) brightness(.55)}
+.L #backdrop{background-image:var(--bgL)}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+#stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bgP) 0 0/100% 100% no-repeat}
+/* portrait = Figma "Mob" Image 375x701 at 2x, landscape = Figma "Desktop" image 1925x960 (page 61:4887) */
+.P #stage{width:750px;height:1402px;margin:-701px 0 0 -375px}
+.L #stage{width:1925px;height:960px;margin:-480px 0 0 -962.5px;background-image:var(--bgL)}
+
+/* ---------- header + offer text (Figma renders, glow included) ---------- */
+#logo{z-index:5}
+.L #logo{left:71px;top:40px;width:299px;height:69px}
+.P #logo{left:32px;top:32px;width:208px;height:48px}
+/* txt_*.png = node 61:5045 / 61:5201 at 2x plus the glow of "200 ROTIRI" around it: 39.5/95.5px each side
+   (2x px) and 3.6/0.7px on top, so the image starts that much left of and above the node */
+#txt{z-index:5}
+.L #txt{left:954.07px;top:150.67px;width:577px;height:370px}
+.P #txt{left:18.5px;top:130.4px;width:715px;height:426px}
+
+/* ---------- table, boxes, arrows (Figma "Object" group 61:5131 / 61:5263) ---------- */
+#table{z-index:6}
+.L #table{left:843px;top:631.4px;width:797.47px;height:312px}
+.P #table{left:-40px;top:1038px;width:822px;height:321.6px}
+.box{position:absolute;z-index:8;padding:0;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.L .box{width:169px;height:169px;top:628.24px}
+.P .box{width:174.2px;height:174.2px;top:1034.7px}
+.L .box:nth-of-type(1){left:978.2px}.L .box:nth-of-type(2){left:1155.65px}.L .box:nth-of-type(3){left:1333.1px}
+.P .box:nth-of-type(1){left:104px}.P .box:nth-of-type(2){left:286.9px}.P .box:nth-of-type(3){left:469.8px}
+.box i{position:absolute;inset:0;background:var(--box) 0 0/100% 100% no-repeat;transform-origin:50% 92%;display:block}
+/* idle: each box gives a short shake in turn, as on the LP (staggered "shake" keyframes there) */
+.ready .box i{animation:wig 2.4s ease-in-out infinite}
+.ready .box:nth-of-type(2) i{animation-delay:.8s}.ready .box:nth-of-type(3) i{animation-delay:1.6s}
+@keyframes wig{0%,58%,84%,100%{transform:none}62%{transform:rotate(-6deg) scale(1.04)}66%{transform:rotate(5deg) scale(1.05)}
+70%{transform:rotate(-4deg) scale(1.04)}74%{transform:rotate(3deg) scale(1.02)}78%{transform:rotate(-1.5deg)}}
+.ready .box:active i{transform:scale(.95)}
+/* chosen: hard shake, then it bursts open (scale up and fade) inside the light */
+.box.pick i{animation:shake .75s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{0%{transform:none}10%,50%{transform:rotate(-9deg) scale(1.08)}20%,60%{transform:rotate(9deg) scale(1.1)}
+30%,70%{transform:rotate(-7deg) scale(1.12)}40%,80%{transform:rotate(7deg) scale(1.14)}90%{transform:rotate(-3deg) scale(1.16)}100%{transform:scale(1.18)}}
+.box.open i{animation:none;transform:translateY(-12%) scale(1.45);opacity:0;transition:transform .45s cubic-bezier(.2,1,.4,1),opacity .4s ease-in .05s}
+.box.dim i{animation:none;transform:none;filter:brightness(.45) saturate(.6);transition:filter .4s}
+/* tap target: the box art fills 15-319 x 5-336 of its 338 square, so the button itself is the target (>= 68 css px
+   at 844x390). Invisible rim reaches a little under the box onto the table. */
+.box::after{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-14px}
+.arrow{position:absolute;z-index:7;background:var(--arrow) 0 0/100% 100% no-repeat;transition:opacity .3s;pointer-events:none}
+.L .arrow{width:71.07px;height:66.28px;top:548px}
+.P .arrow{width:73.26px;height:68.32px;top:952px}
+.L .arrow:nth-of-type(1){left:1029.96px}.L .arrow:nth-of-type(2){left:1213.75px}.L .arrow:nth-of-type(3){left:1406.98px}
+.P .arrow:nth-of-type(1){left:152.7px}.P .arrow:nth-of-type(2){left:342.14px}.P .arrow:nth-of-type(3){left:541.31px}
+.ready .arrow{animation:bob 1s ease-in-out infinite alternate}
+.ready .arrow:nth-of-type(2){animation-delay:-.33s}.ready .arrow:nth-of-type(3){animation-delay:-.66s}
+@keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+.won .arrow{opacity:0}
+
+/* ---------- burst: light rays + glow + sparkles behind the chosen box ---------- */
+#burst{position:absolute;z-index:7;pointer-events:none;width:0;height:0}
+#burst .glow,#burst .rays{position:absolute;left:0;top:0;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.2)}
+#burst .glow{width:520px;height:520px;background:radial-gradient(circle,rgba(255,244,200,.95) 0%,rgba(252,220,130,.7) 18%,rgba(247,195,96,.28) 42%,rgba(247,195,96,0) 68%)}
+#burst .rays{width:900px;height:900px;background:repeating-conic-gradient(rgba(255,230,160,.5) 0deg 7deg,rgba(255,230,160,0) 7deg 22deg);
+-webkit-mask:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 30%,transparent 62%);mask:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 30%,transparent 62%)}
+#burst.on .glow{opacity:1;transform:translate(-50%,-50%) scale(1);transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+#burst.on .rays{opacity:1;transform:translate(-50%,-50%) scale(1);transition:transform .6s cubic-bezier(.2,1,.4,1),opacity .3s;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) scale(1) rotate(360deg)}}
+#burst .sp{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;opacity:0;
+background:radial-gradient(circle,#fffbe6 0%,#fcf097 35%,rgba(247,195,96,0) 70%)}
+#burst.on .sp{animation:fly 1.1s cubic-bezier(.15,.8,.3,1) forwards;animation-delay:var(--d)}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s))}}
+.P #burst{transform:scale(.62)}
+
+/* ---------- licence ---------- */
+#lic{z-index:9}
+.L #lic{left:1203px;top:916px;width:580px;height:26.6px}
+.P #lic{left:115px;top:1368px;width:520px;height:23.8px}
+
+/* ---------- pop-up (Figma promo-popup 61:5427): outside #stage so a letterboxed stage never clips it ---------- */
+#pop{position:fixed;inset:0;z-index:40;display:none;opacity:0;background:rgba(0,0,0,.72);transition:opacity .35s}
+#pop.show{display:block}
+#pop.vis{opacity:1}
+/* popup-container 61:5429: 560 wide, #121212, 1px #27252d, radius 24, drop shadow 0 16 20 #000000b3, padding 48/40 */
+.card{position:absolute;left:50%;top:50%;width:560px;padding:0 40px 40px;text-align:center;border-radius:24px;background:#121212;
+border:1px solid #27252d;box-shadow:0 16px 20px rgba(0,0,0,.7),0 0 60px rgba(247,195,96,.18);
+transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
+/* offer.png = the container at 2x from its top edge to under FĂRĂ DEPUNERE (380px at 1x), full card width */
+.card .offer{width:560px;height:380px;margin:0 -40px}
+/* replaces the email form (form-wrapper 480x72 at y 403): same top, gold gradient of its submit-button */
+.card .btn{position:relative;display:flex;align-items:center;justify-content:center;width:480px;height:72px;margin:23px 0 0;border:0;border-radius:14px;
+background:var(--btngold);color:#0b0a0d;font:800 24px/1 "IN",Arial,sans-serif;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;
+-webkit-appearance:none;appearance:none;box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.3);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.card .btn::after{content:"";position:absolute;left:-8px;right:-8px;top:-10px;bottom:-12px}
+.card .lic2{display:block;margin:24px auto 0;width:440px;height:20.2px;opacity:.9}
+/* sound toggle: fixed top-right, 44px target, above the pop-up */
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;width:44px;height:44px;
+padding:0;border-radius:50%;border:1px solid rgba(225,190,118,.7);background:rgba(10,5,40,.55);cursor:pointer;
+display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+#snd svg{width:22px;height:22px;display:block}
+#snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}
+@media (prefers-reduced-motion:reduce){.ready .box i,.ready .arrow,.card .btn,#burst.on .rays{animation:none}}
+</style>
+</head>
+<body class="P">
+<div id="backdrop"></div>
+<div id="stage">
+  <img id="logo" class="abs" alt="WinBoss" src="{{img:logo.png}}">
+  <img id="txt" class="abs" alt="Alege cadoul și câștigă: 200 rotiri fără depunere + 2 min. rotiri și 25 RON freebet fără depunere">
+  <img id="table" class="abs" alt="" src="{{img:table.png}}">
+  <div id="game" class="ready">
+    <i class="arrow"></i><i class="arrow"></i><i class="arrow"></i>
+    <div id="burst"><div class="rays"></div><div class="glow"></div></div>
+    <button class="box" aria-label="Cadoul 1"><i></i></button>
+    <button class="box" aria-label="Cadoul 2"><i></i></button>
+    <button class="box" aria-label="Cadoul 3"><i></i></button>
+  </div>
+  <img id="lic" class="abs" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+</div>
+<button id="snd" aria-label="Sunet oprit / pornit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e3b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e3b3"></path><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button>
+<div id="pop" role="dialog" aria-label="Felicitări! Ai câștigat">
+  <div class="card">
+    <img class="offer" alt="Felicitări! Ai câștigat 200 rotiri fără depunere + 2 min. rotiri și 25 RON freebet, fără depunere" src="{{img:offer.png}}">
+    <button class="btn cta">Revendică bonusul</button>
+    <img class="lic2" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var stage=document.getElementById("stage"), game=document.getElementById("game"), txt=document.getElementById("txt");
+var boxes=Array.prototype.slice.call(document.querySelectorAll(".box"));
+var burst=document.getElementById("burst"), pop=document.getElementById("pop");
+var TXT={L:"{{img:txt_land.png}}",P:"{{img:txt_port.png}}"};
+var state="ready", kStage=1, lay="", picked=-1;
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function later(ms,f){setTimeout(f,RM?Math.min(ms,250):ms)}
+
+/* sparkles: built once, each with its own direction, distance and delay */
+(function(){
+  for(var i=0;i<18;i++){
+    var a=(i/18)*Math.PI*2+Math.random()*.3, r=170+Math.random()*190, s=document.createElement("i");
+    s.className="sp"; s.style.setProperty("--x",(Math.cos(a)*r).toFixed(0)+"px"); s.style.setProperty("--y",(Math.sin(a)*r-60).toFixed(0)+"px");
+    s.style.setProperty("--s",(.6+Math.random()*1.1).toFixed(2)); s.style.setProperty("--d",(Math.random()*.18).toFixed(2)+"s");
+    burst.appendChild(s);
+  }
+})();
+
+/* sound: Mixkit sound effects (Mixkit Sound Effects Free License: commercial use, online ads, no attribution),
+   the same clips as the cups playable. Decoded at load in an OfflineAudioContext (plays nothing); the AudioContext
+   that plays them is created on the first tap (Google: sound must not start before the user interacts). */
+var SND={tap:"{{snd:sfx_tap.mp3}}",knock:"{{snd:sfx_knock.mp3}}",lift:"{{snd:sfx_lift.mp3}}",
+  win:"{{snd:sfx_win.mp3}}",fanfare:"{{snd:sfx_fanfare.mp3}}"};
+var VOL={tap:.6,knock:.55,lift:.8,win:.9,fanfare:.8};
+var BUF={}, AC=null, master=null, muted=false;
+(function decodeAll(){
+  var O=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!O)return;
+  var oc; try{oc=new O(1,1,44100);}catch(e){return;}
+  Object.keys(SND).forEach(function(k){
+    var b64=SND[k].split(",")[1], bin=atob(b64), u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    var ok=function(buf){BUF[k]=buf;}, p=oc.decodeAudioData(u.buffer,ok,function(){});
+    if(p&&p.catch)p.catch(function(){});
+  });
+})();
+function unlock(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);}catch(e){AC=null;}
+}
+function sfx(name,rate){
+  if(!AC||muted||!BUF[name])return;
+  try{
+    var s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[name];
+    if(rate)s.playbackRate.value=rate; g.gain.value=VOL[name];
+    s.connect(g); g.connect(master); s.start(AC.currentTime+.005);
+  }catch(e){}
+}
+var sndBtn=document.getElementById("snd");
+sndBtn.addEventListener("click",function(e){
+  e.stopPropagation(); unlock(); muted=!muted;
+  if(master)master.gain.setTargetAtTime(muted?0:1,AC.currentTime,.02);
+  sndBtn.className=muted?"off":""; sndBtn.setAttribute("aria-pressed",muted?"true":"false");
+});
+document.addEventListener("pointerdown",unlock,true);
+document.addEventListener("visibilitychange",function(){ if(AC){ if(document.hidden)AC.suspend(); else AC.resume(); } });
+
+/* any box wins: it shakes, bursts open in a gold light, then the pop-up with the full offer */
+function placeBurst(i){
+  var b=boxes[i]; burst.style.left=(b.offsetLeft+b.offsetWidth/2)+"px"; burst.style.top=(b.offsetTop+b.offsetHeight*.45)+"px";
+}
+function pick(i){
+  if(state!=="ready")return; state="won"; picked=i;
+  unlock(); sfx("tap");
+  game.className="won";
+  boxes.forEach(function(b,j){b.className=j===i?"box pick":"box dim"; b.setAttribute("tabindex","-1");});
+  later(120,function(){sfx("knock",1.15)});
+  later(760,function(){placeBurst(i); burst.className="on"; boxes[i].className="box open"; sfx("lift"); later(250,function(){sfx("win")});});
+  later(1900,openPop);
+}
+boxes.forEach(function(b,i){b.addEventListener("click",function(){pick(i)});});
+
+function openPop(){sfx("fanfare"); pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis"; pop.querySelector(".cta").focus({preventScroll:true});}
+/* card in stage units: scale = stage scale x extra (<=1.3 landscape, <=1.25 portrait), kept inside the game frame */
+function sizePop(){
+  if(!pop.className)return;
+  var c=pop.firstElementChild, sw=lay==="L"?1925:750, sh=lay==="L"?960:1402;
+  var ps=Math.max(.5,Math.min(lay==="L"?1.3:1.25,(sw*.94)/c.offsetWidth,(sh*.92)/c.offsetHeight));
+  pop.style.setProperty("--ps",(ps*kStage).toFixed(4));
+  var bl="blur("+(10*kStage*(lay==="L"?1:2)).toFixed(2)+"px)";
+  pop.style.webkitBackdropFilter=bl; pop.style.backdropFilter=bl;
+}
+function exit(){
+  try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
+  console.log("[WB] ExitApi not available (local preview)");
+}
+pop.querySelector(".cta").addEventListener("click",function(){sfx("tap"); exit();});
+
+/* fit: stage is contained in the viewport; orientation picks the layout */
+function fit(){
+  var w=window.innerWidth||document.documentElement.clientWidth, h=window.innerHeight||document.documentElement.clientHeight;
+  var nl=w>h?"L":"P"; if(nl!==lay){lay=nl; document.body.className=lay; txt.src=TXT[lay];}
+  var sw=lay==="L"?1925:750, sh=lay==="L"?960:1402;
+  kStage=Math.min(w/sw,h/sh);
+  stage.style.transform="scale("+kStage+")";
+  /* fade the stage into the blurred backdrop on the letterboxed sides, so there is no hard seam */
+  var bars=w/sw>h/sh?"to right":"to bottom", gap=(w/sw>h/sh?w-sw*kStage:h-sh*kStage)>2;
+  var m=gap?"linear-gradient("+bars+",transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)":"none";
+  stage.style.webkitMaskImage=m; stage.style.maskImage=m;
+  if(picked>=0)placeBurst(picked);
+  sizePop();
+}
+window.addEventListener("resize",fit); window.addEventListener("orientationchange",function(){setTimeout(fit,120)});
+fit();
+/* preview only: #pop opens the pop-up at once */
+if(/pop/.test(location.hash)){state="won"; game.className="won"; openPop();}
+})();
+</script>
+</body>
+</html>
