@@ -103,6 +103,12 @@ transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform
 /* visual button stays compact; invisible padding keeps the tap target >= 44px even at 480x320 */
 .card .btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
 .card .lic2{display:block;margin:28px auto 0;width:469px;height:21.5px;opacity:.9}
+/* sound toggle: fixed top-right, 44px target, above the pop-up */
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;width:44px;height:44px;
+padding:0;border-radius:50%;border:1px solid rgba(225,190,118,.7);background:rgba(0,21,55,.55);cursor:pointer;
+display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+#snd svg{width:22px;height:22px;display:block}
+#snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}
 @media (prefers-reduced-motion:reduce){.btn,.pick .cup img{animation:none}}
 </style>
 </head>
@@ -124,6 +130,7 @@ transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform
   <button id="mix" class="abs btn">Amestecă</button>
   <img id="lic" class="abs" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
 </div>
+<button id="snd" aria-label="Sunet oprit / pornit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e3b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e3b3"></path><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button>
 <div id="pop">
   <div class="card">
     <img class="offer" alt="Ai câștigat 200 rotiri fără depunere" src="{{img:offer.png}}">
@@ -177,16 +184,56 @@ function intro(){
   later(2600,function(){ball.className="abs"; state="ready"; mix.className="abs btn on";});
 }
 
+/* sound: Web Audio, synthesised at runtime, so the zip holds no audio files. The context is created on the
+   first tap (Google: sound must not start before the user interacts), so the intro is always silent. */
+var AC=null, master=null, muted=false;
+function unlock(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:.55; master.connect(AC.destination);}catch(e){AC=null;}
+}
+function env(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
+function tone(f,t,a,d,peak,type,f2){
+  var o=AC.createOscillator(), g=AC.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d); env(g,t,a,peak,d); o.connect(g); g.connect(master); o.start(t); o.stop(t+a+d+.05);
+}
+var NB=null;
+function noise(t,d,peak,f0,f1,q){
+  if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var c=NB.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
+  var n=AC.createBufferSource(), bp=AC.createBiquadFilter(), g=AC.createGain(); n.buffer=NB;
+  bp.type="bandpass"; bp.Q.value=q||1.2; bp.frequency.setValueAtTime(f0,t); bp.frequency.exponentialRampToValueAtTime(f1,t+d);
+  env(g,t,d*.4,peak,d*.6); n.connect(bp); bp.connect(g); g.connect(master); n.start(t); n.stop(t+d+.05);
+}
+var SFX={
+  tap:function(t){tone(880,t,.004,.07,.25,"triangle",660);},
+  whoosh:function(t,d){noise(t,d,.5,500,2600,.9);},
+  knock:function(t){tone(150,t,.003,.12,.55,"sine",70);noise(t,.06,.25,1800,900,2);},
+  lift:function(t){noise(t,.35,.3,400,1400,1);tone(330,t,.02,.3,.12,"triangle",520);},
+  win:function(t){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,t+i*.09,.01,.5,.28,"triangle");tone(f*2,t+i*.09,.01,.25,.06,"sine");});},
+  fanfare:function(t){[392,523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){tone(f,t+i*.06,.01,.7,.2,"triangle");});noise(t+.3,.9,.12,3000,8000,.7);}
+};
+function sfx(name,arg){
+  if(!AC||muted)return;
+  try{SFX[name](AC.currentTime+.01,arg);}catch(e){}
+}
+var sndBtn=document.getElementById("snd");
+sndBtn.addEventListener("click",function(e){
+  e.stopPropagation(); unlock(); muted=!muted;
+  if(master)master.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.02);
+  sndBtn.className=muted?"off":""; sndBtn.setAttribute("aria-pressed",muted?"true":"false");
+});
+document.addEventListener("pointerdown",unlock,true);
+
 /* 2. AMESTECĂ: swap pairs of cups along arcs (one passes behind, one in front) */
 var SWAPS=[[0,1],[1,2],[0,2],[0,1],[1,2],[0,2],[0,1]];
 function shuffle(){
-  if(state!=="ready")return; state="mix"; mix.className="abs btn";
+  if(state!=="ready")return; state="mix"; mix.className="abs btn"; unlock(); sfx("tap");
   var n=0;
   (function next(){
-    if(n>=SWAPS.length){state="pick"; cupsEl.className="pick"; pill.className="abs on"; return;}
+    if(n>=SWAPS.length){state="pick"; cupsEl.className="pick"; pill.className="abs on"; sfx("knock"); return;}
     var p=SWAPS[n], dur=RM?120:Math.max(260,430-n*28); n++;
     var a=slotOf.indexOf(p[0]), b=slotOf.indexOf(p[1]);
-    swap(a,b,dur,next);
+    sfx("whoosh",dur/1000); swap(a,b,dur,next);
   })();
 }
 function swap(a,b,dur,done){
@@ -209,13 +256,13 @@ function swap(a,b,dur,done){
 function pick(i){
   if(state!=="pick")return; state="won";
   cupsEl.className=""; pill.className="abs";
-  ballUnder(i); ball.className="abs show win"; lift(i);
+  ballUnder(i); ball.className="abs show win"; lift(i); unlock(); sfx("lift"); later(350,function(){sfx("win")});
   later(2300,openPop);
 }
 cups.forEach(function(c,i){c.addEventListener("click",function(){pick(i)});});
 mix.addEventListener("click",shuffle);
 
-function openPop(){pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";}
+function openPop(){sfx("fanfare"); pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";}
 /* card is in stage units: scale = stage scale x extra (<=1.35), kept inside the game frame */
 function sizePop(){
   if(!pop.className)return;
@@ -230,7 +277,7 @@ function exit(){
   try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
   console.log("[WB] ExitApi not available (local preview)");
 }
-pop.querySelector(".cta").addEventListener("click",exit);
+pop.querySelector(".cta").addEventListener("click",function(){sfx("tap"); exit();});
 
 /* fit: stage is contained in the viewport; orientation picks the layout */
 function fit(){
