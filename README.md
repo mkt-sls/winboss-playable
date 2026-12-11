@@ -233,7 +233,7 @@ Built from the Figma file WB, page `63:5976` "19439 - [Winboss][LP] - GameCards"
 ## Files
 
 - `google-ads-cards/index.html` - the playable, every asset inlined (about 0.78 MB).
-- `google-ads-cards/winboss-cards-google-playable.zip` - the upload file (`index.html` at the zip root, about 0.57 MB).
+- `google-ads-cards/32587 - [Winboss][HTML5][Ads] - Cards.zip` - the upload file (`index.html` at the zip root, about 0.62 MB).
 - `google-ads-cards/build/` - `template.html`, `build.py`, `prep_assets.py` and the prepared `assets/`.
 
 ## Rebuild
