@@ -115,3 +115,38 @@ How the assets were made (sources in `_src/cups`, gitignored):
 - Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
 
 Not verified locally: `window.ExitApi` stays undefined outside Google's ad container, so in a local preview the CTA only logs to the console. Run the zip through the HTML5 validator in Google Ads before launch.
+
+---
+
+# WinBoss "DoubleWheels" - Google Ads version (App campaigns, HTML5 playable)
+
+Built from the TikTok `index.html` by `build_google_ads.py`, so both stay identical in look and flow. After changing `index.html`, rebuild:
+
+```sh
+python build_google_ads.py </dev/null
+```
+
+Output:
+
+- `google-ads-doublewheels/index.html` — the Google Ads playable (`google-ads/` is the InGame slot playable).
+- `winboss-playable-google-ads.zip` — the upload file (`index.html` at the zip root, no `config.json`).
+
+What the build changes against the TikTok version:
+
+- Removes the TikTok Playable SDK script and loads Google's ExitApi in `<head>` (`https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js`).
+- Adds `<meta name="ad.orientation" content="portrait,landscape">` and `<meta name="ad.size" content="width=320,height=480">`.
+- Landscape layout from Figma (WB, page LP DoubleWheels, frame `45:1388` desktop 1920x1080, pop-ups `45:2340` / `45:2373`): when the screen is wider than tall the stage becomes 1920x1080 with the Figma background `45:2303` (`google-ads-doublewheels/src/bg_land.webp`). Counter top left, logo top centre, licence strip bottom centre (same image as the InGame playable), title under the logo, blue wheel centred, red wheel half visible bottom right until the second spin, dog left, crown right, ÎNVÂRTE 489x120. Pop-up card 630x380 at (645,350); the final card (300 + 7 minute) and JOACĂ ACUM are centred together. Each button has an invisible 8px rim so the tap area stays at least 44 px at 667x375. Portrait is unchanged.
+- In landscape the pop-up blurs the layers behind it with `filter: blur` instead of `backdrop-filter`, which mirrored the title into the lower half of the pop-up in Chrome.
+- Pop-up offer block (both pop-ups): 300, ROTIRI and GRATUITE in embedded Montserrat 700 (`google-ads-doublewheels/src/M700.woff2`, the InGame subset). GRATUITE is set smaller so its letters are exactly as wide as ROTIRI, and ROTIRI + 6px + GRATUITE are exactly as tall as 300 (ROTIRI 41.15px, GRATUITE 27.24px, from ink metrics measured in Chrome; sizes are computed in `offer_css()`). Checked on pixels: differences under 0.6px. Final pop-up: DE ROTIRI GRATUITE is bold at 21.35px so it is exactly as wide as 7 MINUTE (46px), 20px below it, both centred on the card.
+- The CTA (JOACĂ ACUM button and the final popup) calls `ExitApi.exit()`.
+- Copy: "300 ROTIRI GRATUITE" instead of "GRATIS" in both popups (Google only; TikTok keeps GRATIS).
+- Rewrites self-closing SVG tags (`<path ... />`) with explicit end tags, in the page and inside the 4 SVG images embedded as data URIs (770 tags); Google rejects inline ending tags. The rewritten images render pixel-identical to the originals.
+- Keeps both `ad.orientation` and `ad.size`: when both are present Google uses `ad.orientation`, and its "missing a primary .HTML file" error looks for an `ad.size` tag (support.google.com/google-ads/answer/12771973).
+- Strips the QA-only `?debug=1` and `?overlay=1` blocks (the overlay referenced `_src/` files that are not in the zip).
+- Fails the build if any other external URL appears, a self-closing tag is left, or the zip is over 5 MB.
+
+Google requirements (support.google.com/google-ads/answer/9981650): zip at most 5 MB and 512 files, UTF-8, orientation meta tag, ExitApi for the exit, no external requests except the ExitApi (and Google-hosted fonts/libraries), sound only after the first tap (already the case: WebAudio starts on the first tap).
+
+HTML5/Playable ads cannot serve in App campaigns for pre-registration or for engagement; use an App campaign for installs.
+
+Check before launch: Google Ads policy restricts gambling ads (certification per target country, here Romania). Not verified against the policy page when this build was made.
