@@ -168,6 +168,101 @@ def offer_css():
     )
 
 
+# Background music, generated in WebAudio (no audio file, no licence): a 4-bar loop in C major,
+# C - Am - F - G at 124 BPM (about 7.7 s), bass + plucked arpeggio + soft hi-hat + a bell on each bar.
+# Everything (music and the existing tick / fanfare) goes through one master gain, so the mute button
+# silences all of it. Music starts on the first tap (browsers block sound before that), is ducked while
+# the wheel spins and under the fanfare, and the whole context is suspended when the ad is hidden.
+MUSIC_JS = r"""
+  /* ---------- music (generated, starts on the first tap) + mute ---------- */
+  var MASTER = null, MUS = null, NOISE = null, muted = false;
+  var MUS_VOL = 0.55, musT = 0, musI = 0, musTimer = null;
+  var S16 = 60 / 124 / 4;   // one sixteenth at 124 BPM
+  var CH = [[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]];
+  var BASS = [65.41, 55.00, 87.31, 98.00];
+  var ARP = [0, 1, 2, 1, 0, 1, 2, 1];   // chord-tone index per eighth
+  function bus() {
+    if (!MASTER) {
+      MASTER = AC.createGain(); MASTER.gain.value = muted ? 0 : 1; MASTER.connect(AC.destination);
+      MUS = AC.createGain(); MUS.gain.value = MUS_VOL; MUS.connect(MASTER);
+      var len = Math.floor(AC.sampleRate * 0.05), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      NOISE = buf;
+    }
+    return MASTER;
+  }
+  function mnote(freq, t0, dur, type, vol) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(MUS);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function hat(t0, vol) {
+    var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = 7000;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
+    s.connect(f); f.connect(g); g.connect(MUS);
+    s.start(t0); s.stop(t0 + 0.05);
+  }
+  function musStep(i, t) {          // i = sixteenth index in the 4-bar loop (0..63)
+    var bar = i >> 4, pos = i & 15, c = CH[bar];
+    if (pos % 2 === 0) mnote(c[ARP[pos >> 1]] * 2, t, 0.22, 'triangle', 0.10);
+    if (pos === 0 || pos === 8) mnote(BASS[bar], t, 0.40, 'triangle', 0.32);
+    if (pos === 6 || pos === 14) mnote(BASS[bar] * 1.5, t, 0.18, 'triangle', 0.20);
+    if (pos % 4 === 2) hat(t, 0.05);
+    if (pos === 0) { mnote(c[2] * 4, t, 0.9, 'sine', 0.05); mnote(c[0] * 4, t + S16 * 3, 0.6, 'sine', 0.035); }
+  }
+  function musTick() {
+    if (!AC || AC.state !== 'running') return;
+    while (musT < AC.currentTime + 0.15) { musStep(musI, musT); musI = (musI + 1) & 63; musT += S16; }
+  }
+  function startMusic() {
+    if (!AC || musTimer) return;
+    try { bus(); musT = AC.currentTime + 0.1; musI = 0; musTimer = setInterval(musTick, 25); musTick(); } catch (e) {}
+  }
+  function duck(level, hold) {      // lower the music to level x for hold seconds, then bring it back
+    if (!MUS) return;
+    try {
+      var t = AC.currentTime, g = MUS.gain;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(MUS_VOL * level, t + 0.15);
+      g.setValueAtTime(MUS_VOL * level, t + hold);
+      g.linearRampToValueAtTime(MUS_VOL, t + hold + 0.8);
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', startMusic, true);
+  document.addEventListener('touchstart', startMusic, true);
+  document.addEventListener('visibilitychange', function () {
+    if (!AC) return;
+    try { if (document.hidden) AC.suspend(); else { AC.resume(); musT = Math.max(musT, AC.currentTime + 0.05); } } catch (e) {}
+  });
+  var snd = $('snd');
+  function setMute(m) {
+    muted = m;
+    snd.classList.toggle('off', m);
+    snd.setAttribute('aria-pressed', m ? 'true' : 'false');
+    snd.setAttribute('aria-label', m ? 'Pornește sunetul' : 'Oprește sunetul');
+    if (MASTER) { try { MASTER.gain.setTargetAtTime(m ? 0 : 1, AC.currentTime, 0.03); } catch (e) {} }
+  }
+  snd.addEventListener('click', function (e) { e.stopPropagation(); setMute(!muted); });
+"""
+
+# Mute button: fixed to the viewport (not the scaled stage), so it is 44x44 CSS px at every size.
+SND_CSS = """#snd{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:100;width:44px;height:44px;padding:0;margin:0;border:1px solid rgba(225,190,118,.7);border-radius:50%;background:rgba(3,0,34,.55);color:#fff;cursor:pointer;-webkit-appearance:none;appearance:none}
+#snd svg{position:absolute;left:11px;top:11px;width:22px;height:22px}
+#snd .w{transition:opacity .15s}
+#snd .xm{opacity:0}
+#snd.off .w{opacity:0}
+#snd.off .xm{opacity:1}
+</style>"""
+
+SND_HTML = """<button id="snd" type="button" aria-label="Oprește sunetul" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path><path class="xm" d="M16 9.5l5 5M21 9.5l-5 5"></path></svg></button>
+<div id="stage">"""
+
+
 def replace_once(s, old, new, what):
     n = s.count(old)
     if n != 1:
@@ -199,6 +294,15 @@ def main():
     # 300 / ROTIRI / GRATUITE block in both pop-ups: embedded Montserrat 700, ROTIRI and GRATUITE same ink width,
     # ROTIRI + gap + GRATUITE exactly as tall as the ink of "300" (TikTok keeps the old GRATIS)
     html = replace_once(html, "</style>", offer_css() + "\n</style>", "</style> (offer block)")
+
+    # music + mute button (Google Ads only; the TikTok build keeps tick + fanfare without music)
+    html = replace_once(html, "g.connect(AC.destination);", "g.connect(bus());", "tone() output")
+    html = replace_once(html, "document.addEventListener('touchstart', initAudio, true);\n",
+                        "document.addEventListener('touchstart', initAudio, true);\n" + MUSIC_JS, "initAudio listeners")
+    html = replace_once(html, "    initAudio();\n", "    initAudio();\n    startMusic(); duck(0.6, 3.6);\n", "spin click initAudio")
+    html = replace_once(html, "      fanfare();\n", "      fanfare(); duck(0.25, 1.4);\n", "fanfare call")
+    html = replace_once(html, "</style>", SND_CSS, "</style> (mute button)")
+    html = replace_once(html, '<div id="stage">', SND_HTML, "#stage div (mute button)")
 
     a, b = html.find(QA_START), html.find(QA_END)
     if a < 0 or b < 0 or b < a:
