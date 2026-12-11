@@ -70,9 +70,6 @@ text-shadow:0 4px 26px rgba(254,255,147,.74),1px 2px 0 #001c25}
 #spin:disabled{cursor:default}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes turn{to{transform:rotate(360deg)}}
-#hint{z-index:7;font-weight:800;text-transform:uppercase;color:#fff;text-align:center;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.8);transition:opacity .3s}
-.L #hint{left:420px;top:1010px;width:300px;font-size:26px}
-.P #hint{display:none}
 
 /* ---------- prize tracker ---------- */
 #track{z-index:6}
@@ -185,7 +182,6 @@ padding:14px 24px;font-weight:800;font-size:25px;line-height:1;white-space:nowra
     <svg id="lines" class="abs" viewBox="0 0 871 625"></svg>
   </div>
   <button id="spin" class="abs idle" aria-label="Învârte"><img alt="" src="{{img:btn.png}}"></button>
-  <div id="hint" class="abs">Apasă și învârte</div>
   <div id="track" class="abs">
     <div id="left">Încercări rămase: <b id="n">3</b></div>
     <div id="slots">
@@ -257,7 +253,7 @@ var SPINS=[
 var START=[["diamond","cherry","dog"],["boss","crown","woman"],["cherry","diamond","boss"],["crown","woman","cherry"],["dog","boss","diamond"]];
 var FILL=14;
 var reel=document.getElementById("reel"), cards=document.getElementById("cards"), lines=document.getElementById("lines");
-var spinBtn=document.getElementById("spin"), nEl=document.getElementById("n"), hint=document.getElementById("hint");
+var spinBtn=document.getElementById("spin"), nEl=document.getElementById("n");
 var toast=document.getElementById("toast"), toastTxt=document.getElementById("toastTxt");
 var slots=document.querySelectorAll(".slot"), pop=document.getElementById("pop");
 var kStage=1, cols=[], cur=START.map(function(c){return c.slice()}), spun=0, busy=false;
@@ -279,7 +275,7 @@ for(var i=0;i<5;i++){
 function rnd(){return SYM[Math.floor(Math.random()*SYM.length)]}
 
 function spin(){
-  if(busy||spun>=3)return; busy=true; spinBtn.disabled=true; spinBtn.className="abs go"; hint.style.opacity=0;
+  if(busy||spun>=3)return; busy=true; spinBtn.disabled=true; spinBtn.className="abs go";
   lines.innerHTML="";
   var res=SPINS[spun];
   nEl.textContent=String(2-spun);
