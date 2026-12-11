@@ -1,7 +1,7 @@
 """Inline every asset into one HTML file and zip it for Google Ads.
 
-  python -I google-ads/build/build.py            -> out/preview.html with all 3 pop-up variants (#A/#B/#C)
-  python -I google-ads/build/build.py --variant A -> google-ads/index.html + google-ads/winboss-google-playable.zip
+  python -I google-ads-ingame/build/build.py            -> out/preview.html with all 3 pop-up variants (#A/#B/#C)
+  python -I google-ads-ingame/build/build.py --variant A -> google-ads-ingame/index.html + google-ads-ingame/winboss-ingame-google-playable.zip
 Always run with stdin from /dev/null (</dev/null).
 """
 import base64, json, os, re, sys, zipfile
@@ -55,9 +55,9 @@ html = re.sub(r'\{\{(?:img|font):([\w.]+)\}\}', lambda m: uri(m.group(1)), html)
 assert '{{' not in html, 'unresolved placeholder'
 
 if variant:
-    out = os.path.join(ROOT, 'google-ads', 'index.html')
+    out = os.path.join(ROOT, 'google-ads-ingame', 'index.html')
     open(out, 'w', encoding='utf-8', newline='\n').write(html)
-    z = os.path.join(ROOT, 'google-ads', 'winboss-google-playable.zip')
+    z = os.path.join(ROOT, 'google-ads-ingame', 'winboss-ingame-google-playable.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         zf.write(out, 'index.html')
     print('index.html', os.path.getsize(out), 'zip', os.path.getsize(z))

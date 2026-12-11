@@ -1,6 +1,6 @@
 """Copy Figma exports from _src/fig into build/assets, resized and recompressed for the ad.
 
-Run from anywhere: python -I google-ads/build/prep_assets.py </dev/null
+Run from anywhere: python -I google-ads-ingame/build/prep_assets.py </dev/null
 Source exports (gitignored) come from Figma file WB, page 40:2 (LP) and 41:146 (Offers).
 """
 import os, shutil
