@@ -11,7 +11,7 @@
 @font-face{font-family:"SP";font-weight:600;src:url({{font:S600.woff2}}) format("woff2")}
 @font-face{font-family:"SP";font-weight:800;src:url({{font:S800.woff2}}) format("woff2")}
 @font-face{font-family:"WB";font-weight:900;src:url({{font:M900.woff2}}) format("woff2")}
-:root{--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});
+:root{--cup:url({{img:cup.png}});--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});
 --title:linear-gradient(180deg,#f3e3b3 0%,#e5c886 100%);
 --btngold:linear-gradient(180deg,#fcf5b8 0%,#d1b684 50.5%,#a38047 100%)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -41,15 +41,22 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
 .cup{position:absolute;left:0;top:0;will-change:transform}
 .L .cup{width:432px;height:431px}
 .P .cup{width:341px;height:340px}
-.cup img{width:100%;height:100%;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.3,1.25,.5,1)}
+/* .dk: Figma's desktop Ellipse 9 (46:3526) lies above the cups and darkens the bases of the two front
+   cups by up to 15% (measured against the Figma render); masked by the cup art so the platform is not
+   darkened twice (the bg export already has that ellipse under the cups). --dk = 1 on a front slot, 0 at the back. */
+.ci,.dk{display:block;position:absolute;inset:0;background:var(--cup) 0 0/100% 100% no-repeat}
+.dk{-webkit-mask:var(--cup) 0 0/100% 100% no-repeat;mask:var(--cup) 0 0/100% 100% no-repeat;
+background:linear-gradient(180deg,rgba(1,21,61,0) 76%,rgba(1,21,61,.05) 82%,rgba(1,21,61,.13) 86%,rgba(1,21,61,.2) 90%,rgba(1,21,61,.3) 100%);opacity:var(--dk,0)}
+.P .dk{display:none}
+.cup .ci{width:100%;height:100%;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.3,1.25,.5,1)}
 /* lifted pose = "1500" state of the bg symbol (46:3527): the 432 cup's 573x573 rotated box sits at
    1165,274 while the resting cup is at 1162,409 -> centre moves +74,-64 and the cup turns ~25deg */
-.L .cup.up img{transform:translate(74px,-64px) rotate(25deg)}
-.P .cup.up img{transform:translate(58px,-50px) rotate(25deg)}
-.cup.down img{transition:transform .42s cubic-bezier(.55,0,.75,.4)}
+.L .cup.up .ci{transform:translate(74px,-64px) rotate(25deg)}
+.P .cup.up .ci{transform:translate(58px,-50px) rotate(25deg)}
+.cup.down .ci{transition:transform .42s cubic-bezier(.55,0,.75,.4)}
 .pick .cup{cursor:pointer}
-.pick .cup img{animation:bob 1.6s ease-in-out infinite}
-.pick .cup:nth-child(2) img{animation-delay:-.53s}.pick .cup:nth-child(3) img{animation-delay:-1.06s}
+.pick .cup .ci{animation:bob 1.6s ease-in-out infinite}
+.pick .cup:nth-child(2) .ci{animation-delay:-.53s}.pick .cup:nth-child(3) .ci{animation-delay:-1.06s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 /* "chadow under cup": a black blurred ellipse with blend mode saturation, so it greys the platform under the cup
    instead of blackening it. Kept outside .cup (a transformed element isolates blending). */
@@ -98,7 +105,8 @@ border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,2
 background:rgba(0,33,64,.8);border:1px solid #e1be76;box-shadow:0 4px 50px #f9eec5;
 transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
 #pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
-.card .offer{width:579px;height:227px;margin:0 auto}
+/* offer.png is 1221x454 (align_offer.py): fills the card's 582px inner width */
+.card .offer{width:582px;height:216.4px;margin:0 auto}
 .card .btn{display:inline-block;margin:36px auto 0;padding:30px 56px;font-size:34px;white-space:nowrap;position:relative}
 /* visual button stays compact; invisible padding keeps the tap target >= 44px even at 480x320 */
 .card .btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
@@ -109,7 +117,7 @@ padding:0;border-radius:50%;border:1px solid rgba(225,190,118,.7);background:rgb
 display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
 #snd svg{width:22px;height:22px;display:block}
 #snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}
-@media (prefers-reduced-motion:reduce){.btn,.pick .cup img{animation:none}}
+@media (prefers-reduced-motion:reduce){.btn,.pick .cup .ci{animation:none}}
 </style>
 </head>
 <body class="P">
@@ -122,9 +130,9 @@ display:flex;align-items:center;justify-content:center;-webkit-appearance:none;a
   <img id="ball" class="abs" alt="200 rotiri" src="{{img:ball.png}}">
   <div class="shd"></div><div class="shd"></div><div class="shd"></div>
   <div id="cups">
-    <div class="cup" role="button" aria-label="Paharul 1"><img alt="" src="{{img:cup.png}}"></div>
-    <div class="cup" role="button" aria-label="Paharul 2"><img alt="" src="{{img:cup.png}}"></div>
-    <div class="cup" role="button" aria-label="Paharul 3"><img alt="" src="{{img:cup.png}}"></div>
+    <div class="cup" role="button" aria-label="Paharul 1"><i class="ci"><i class="dk"></i></i></div>
+    <div class="cup" role="button" aria-label="Paharul 2"><i class="ci"><i class="dk"></i></i></div>
+    <div class="cup" role="button" aria-label="Paharul 3"><i class="ci"><i class="dk"></i></i></div>
   </div>
   <div id="pill" class="abs">Alege paharul câștigător!</div>
   <button id="mix" class="abs btn">Amestecă</button>
@@ -160,6 +168,7 @@ function z(y){return 10+Math.round(y/10)}
 function move(i,x,y,zi){
   var o=GEO[lay].shd;
   cups[i].style.transform="translate("+x+"px,"+y+"px)"; cups[i].style.zIndex=zi;
+  var g=GEO[lay].slots; cups[i].style.setProperty("--dk",Math.max(0,Math.min(1,(y-g[1][1])/(g[0][1]-g[1][1]))).toFixed(3));
   shd[i].style.left=(x+o[0])+"px"; shd[i].style.top=(y+o[1])+"px"; shd[i].style.zIndex=zi-2;
 }
 function place(i,x,y){move(i,x,y,z(y))}

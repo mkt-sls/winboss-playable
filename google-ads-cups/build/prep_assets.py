@@ -45,7 +45,7 @@ rgb = np.where(ab > 0, cup[..., :3] * (cup[..., 3:4] / 255) / np.maximum(ab, 1) 
 Image.fromarray(np.dstack([rgb.clip(0, 255), ab]).round().astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'cup.png'), 'PNG', optimize=True)
 png('logo_mob_2x.png', 'logo_mob.png')
 png('ball200_t.png', 'ball.png', (260, 260))
-png('offer200_2x.png', 'offer.png')
+png('offer200_2x_aligned.png', 'offer.png')
 for n in ('logo.png', 'license.png'):
     shutil.copy(os.path.join(ING, n), os.path.join(OUT, n))
 
