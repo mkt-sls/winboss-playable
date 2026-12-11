@@ -29,6 +29,28 @@ for n in sorted(os.listdir(A)):
     if re.match(r'[dw]_\w+\.png$', n):
         cards[n[:-4]] = uri(n)
 html = html.replace('{{cards}}', json.dumps(cards))
+
+# sound effects: assets/sfx-src/*.mp3 (ElevenLabs, from gen_sfx.py) -> peak-normalised to -1 dB,
+# mono 22.05 kHz VBR MP3, inlined as data URIs. All mixing levels live in the page (SFX_GAIN).
+import subprocess
+SFX_SRC = os.path.join(A, 'sfx-src')
+def sfx_uri(path):
+    probe = subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-i', path, '-af', 'volumedetect', '-f', 'null', '-'],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL).stderr
+    peak = float(re.search(r'max_volume: ([-0-9.]+) dB', probe).group(1))
+    out = subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-loglevel', 'error', '-i', path,
+                          '-af', f'volume={-1 - peak:.1f}dB', '-ac', '1', '-ar', '22050',
+                          '-c:a', 'libmp3lame', '-q:a', '6', '-map_metadata', '-1', '-f', 'mp3', '-'],
+                         capture_output=True, stdin=subprocess.DEVNULL, check=True).stdout
+    return 'data:audio/mpeg;base64,' + base64.b64encode(out).decode(), len(out)
+sfx, sfx_bytes = {}, 0
+for n in sorted(os.listdir(SFX_SRC)) if os.path.isdir(SFX_SRC) else []:
+    if n.endswith('.mp3'):
+        sfx[n[:-4]], size = sfx_uri(os.path.join(SFX_SRC, n))
+        sfx_bytes += size
+assert sfx_bytes < 80_000, f'sound effects are {sfx_bytes} bytes: shorten a clip, do not raise the bitrate'
+html = html.replace('{{sfx}}', json.dumps(sfx))
+print('sfx', len(sfx), 'files', sfx_bytes, 'bytes')
 html = re.sub(r'\{\{(?:img|font):([\w.]+)\}\}', lambda m: uri(m.group(1)), html)
 assert '{{' not in html, 'unresolved placeholder'
 
