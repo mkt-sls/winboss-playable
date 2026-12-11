@@ -10,4 +10,5 @@ Status: Accepted (2026-12-11)
 - Clear every "busy" class when its action ends, not when the next one starts (InGame spin button kept turning, 4f638c7).
 - Hidden things must stay hidden during the whole animation (Cups ball showed under a resting cup, 0fd41f5).
 - `text-box-trim` or tight boxes clip round glyphs; pad 0.1em with an equal negative margin (Cups f298b98).
+- Drag games (ScratchCard): the drag surface has `touch-action:none` so the finger is not taken as a scroll; offer a button that finishes the action for the player ("Răzuiește automat"); the win comes from coverage (55% of the area), never from one exact spot.
 - Honour `prefers-reduced-motion`. No idle hint text unless the brief asks (InGame c4c5afa removed one).
