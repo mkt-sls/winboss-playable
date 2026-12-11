@@ -97,13 +97,13 @@ Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080
 - AMESTECĂ shuffles the cups (7 swaps, one cup passes behind, the other in front).
 - The pill "Alege paharul câștigător!" appears; whichever cup the player taps is lifted and the ball is under it. A cup takes taps only on its drawn outline (polygon from `cup_hit_poly.py`), not on the transparent rest of its 432x431 box, which overlaps the neighbouring cups.
 - The pop-up shows the offer "Txt V6" from the Offers page (41:146): 200 ROTIRI FĂRĂ DEPUNERE + 2 MIN. ROTIRI & 25 RON FREEBET (earlier: AI CÂȘTIGAT 200 ROTIRI FĂRĂ DEPUNERE, from compose_offer.py + align_offer.py), a REVENDICĂ BONUSUL button that calls `ExitApi.exit()`, and the licence. No close button.
-- Sound: six Mixkit sound effects, inlined as mp3 (about 68 KB): Select click (1109) on AMESTECĂ, Air woosh (1489) per swap, Thin metal plate drop (3158) when the cups stop, Magic sparkle whoosh (2350) on the lift, Gold coin prize (1999) for the win, Casino bling achievement (2067) when the pop-up opens. Licence: Mixkit Sound Effects Free License (mixkit.co/license, "sfxFree"): commercial use, "Online marketing ads" listed, no attribution, not to be redistributed on their own. Mixkit's user terms (mixkit.co/terms) do not mention gambling. The audio context is created on the first tap, so the intro is silent (Google, support.google.com/google-ads/answer/9981650: "Sound should not be enabled before the user interacts with a Playable ad."). A 44px speaker button at the top right mutes and unmutes.
+- Sound: six effects synthesised in code with WebAudio (`SYN` in `template.html`), no audio files in the ad: a click on AMESTECĂ, a noise whoosh per swap, a metal knock when the cups stop, a rising sparkle on the lift, a two-note coin for the win, a C-major fanfare with sparkles when the pop-up opens. They replaced six Mixkit mp3s that were inlined as base64: with those inside, Google Ads showed no preview for the bundle ("Can't preview this asset because this format isn't supported"). `prep_sfx.py` and `assets/sfx_*.mp3` are no longer used by the build. The audio context is created on the first tap, so the intro is silent (Google, support.google.com/google-ads/answer/9981650: "Sound should not be enabled before the user interacts with a Playable ad."). A 44px speaker button at the top right mutes and unmutes.
 - Portrait uses the Mobile layout at 2x (750x1248), landscape the Desktop layout (1920x1080); the stage is scaled to fit, the blurred background fills the letterbox and the stage edge fades into it.
 
 ## Files
 
 - `google-ads-cups/index.html` - the playable, every asset inlined.
-- `google-ads-cups/winboss-cups-google-playable.zip` - the upload file (`index.html` at the zip root), about 0.9 MB.
+- `google-ads-cups/32585 - [Winboss][HTML5][Ads] - Cups.zip` - the upload file (`index.html` at the zip root), about 0.9 MB.
 - `google-ads-cups/build/` - `template.html`, `build.py`, `prep_assets.py`, `compose_offer.py` and the prepared `assets/`.
 
 ## Rebuild
@@ -115,7 +115,7 @@ python -I google-ads-cups/build/render_logo_mob.py </dev/null   # mobile logo, i
 python -I google-ads-cups/build/render_offer_v6.py </dev/null   # pop-up offer "Txt V6" (Figma 41:498): 200 ROTIRI, FĂRĂ DEPUNERE, + 2 MIN. ROTIRI & 25 RON FREEBET
 python -I google-ads-cups/build/cup_hit_poly.py google-ads-cups/build/assets/cup.png </dev/null   # cup tap-area polygon for template.html, rerun if the cup art changes
 python -I google-ads-cups/build/prep_assets.py </dev/null
-python -I google-ads-cups/build/prep_sfx.py </dev/null      # trims and levels the Mixkit wavs from _src/cups/mixkit
+python -I google-ads-cups/build/prep_sfx.py </dev/null      # trims and levels the Mixkit wavs from _src/cups/mixkit (unused since the sounds are synthesised)
 python -I google-ads-cups/build/build.py </dev/null    # writes index.html + zip; #pick or #pop in the URL skip ahead
 ```
 
