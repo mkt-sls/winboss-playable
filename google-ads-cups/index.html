@@ -182,15 +182,20 @@ function ballUnder(i){
   ball._cup=i;
 }
 function lift(i){cups[i].classList.remove("down"); cups[i].classList.add("up"); shd[i].classList.add("off");}
-function lower(i){cups[i].classList.remove("up"); cups[i].classList.add("down"); shd[i].classList.remove("off");}
+/* the shadow comes back as the cup lands (lowering takes 0.42s), not while it still hangs over the ball */
+function lower(i){cups[i].classList.remove("up"); cups[i].classList.add("down"); later(330,function(){shd[i].classList.remove("off");});}
 function later(ms,f){setTimeout(f,RM?Math.min(ms,250):ms)}
 
 /* 1. show the ball under the middle cup, then cover it */
+/* the ball sits where Figma's lifted state (46:3527) puts it: its lower part reaches 26px (desktop) below a
+   resting cup's rim, so it may only be visible while the cup is up. It appears as the cup starts to rise and
+   fades out (0.2s) as the cup lands (lowering takes 0.42s), never under a cup that is down. */
 function intro(){
-  ballUnder(1); ball.className="abs show";
-  later(450,function(){lift(1);});
+  ballUnder(1);
+  later(450,function(){lift(1); ball.className="abs show";});
   later(2100,function(){lower(1);});
-  later(2600,function(){ball.className="abs"; state="ready"; mix.className="abs btn on";});
+  later(RM?2100:2320,function(){ball.className="abs";});
+  later(2600,function(){state="ready"; mix.className="abs btn on";});
 }
 
 /* sound: Mixkit sound effects (Mixkit Sound Effects Free License: commercial use, online ads, no attribution),
