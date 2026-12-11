@@ -47,15 +47,15 @@ Built from the Figma file WB: page `40:2` (LP "InGame - NoDep", Desktop 1920x108
 
 ## Files
 
-- `google-ads/index.html` - the playable, every asset inlined (images as PNG/JPEG data URIs, Montserrat 700/800/900 as subset woff2).
-- `google-ads/winboss-google-playable.zip` - the upload file (`index.html` at the zip root).
-- `google-ads/build/` - `template.html`, `build.py`, `prep_assets.py`, `matte.py` and the prepared `assets/`.
+- `google-ads-ingame/index.html` - the playable, every asset inlined (images as PNG/JPEG data URIs, Montserrat 700/800/900 as subset woff2).
+- `google-ads-ingame/winboss-ingame-google-playable.zip` - the upload file (`index.html` at the zip root).
+- `google-ads-ingame/build/` - `template.html`, `build.py`, `prep_assets.py`, `matte.py` and the prepared `assets/`.
 
 ## Rebuild
 
 ```sh
-python -I google-ads/build/build.py --variant A </dev/null   # A, B or C = pop-up variant; writes index.html + zip
-python -I google-ads/build/build.py </dev/null               # out/preview.html with all variants: open #pop-A, #pop-B, #pop-C
+python -I google-ads-ingame/build/build.py --variant A </dev/null   # A, B or C = pop-up variant; writes index.html + zip
+python -I google-ads-ingame/build/build.py </dev/null               # out/preview.html with all variants: open #pop-A, #pop-B, #pop-C
 ```
 
 `prep_assets.py` re-creates `assets/` from Figma renders in `_src/` (gitignored). Use `get_screenshot` with `contentsOnly=true`: the plain Figma export flattens every symbol onto its section's #444 fill. Logo, license and coupon are rebuilt at 2x by `matte.py` (alpha from the 1x transparent render, colour from the 2x flattened export).
@@ -70,7 +70,7 @@ python -I google-ads/build/build.py </dev/null               # out/preview.html 
 
 ### Sound
 
-| File (`google-ads/build/assets/sfx-src/`) | Fires on |
+| File (`google-ads-ingame/build/assets/sfx-src/`) | Fires on |
 |---|---|
 | `press.mp3` | spin button, REVENDICĂ BONUSUL |
 | `spin.mp3` | looped while the reels turn |
@@ -78,7 +78,7 @@ python -I google-ads/build/build.py </dev/null               # out/preview.html 
 | `win.mp3` | the winning line; two semitones higher on each spin |
 | `bigwin.mp3` | the pop-up opening |
 
-`gen_sfx.py` generates them with ElevenLabs (`eleven_text_to_sound_v3`; prompts and lengths are in the file). It reads `ELEVENLABS_API_KEY` from the gitignored `.env` in the repo root, which `npx -y @elevenlabs/cli@latest onboard init` writes. The key is only used at build time and never reaches the playable. It only generates missing files: pass names to redo one, for example `python google-ads/build/gen_sfx.py win </dev/null`. The five took 84 credits on 2026-12-11.
+`gen_sfx.py` generates them with ElevenLabs (`eleven_text_to_sound_v3`; prompts and lengths are in the file). It reads `ELEVENLABS_API_KEY` from the gitignored `.env` in the repo root, which `npx -y @elevenlabs/cli@latest onboard init` writes. The key is only used at build time and never reaches the playable. It only generates missing files: pass names to redo one, for example `python google-ads-ingame/build/gen_sfx.py win </dev/null`. The five took 84 credits on 2026-12-11.
 
 `build.py` peak-normalises each clip to -1 dB and converts it to mono 22.05 kHz VBR MP3 (39 KB for all five). It fails above 80 KB: shorten a clip rather than raising the bitrate. All mixing levels are set in one place, `SFX_GAIN` in `template.html`.
 - License shown on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
@@ -144,7 +144,7 @@ python build_google_ads.py </dev/null
 
 Output:
 
-- `google-ads-doublewheels/index.html` — the Google Ads playable (`google-ads/` is the InGame slot playable).
+- `google-ads-doublewheels/index.html` — the Google Ads playable (`google-ads-ingame/` is the InGame slot playable).
 - `winboss-playable-google-ads.zip` — the upload file (`index.html` at the zip root, no `config.json`).
 
 What the build changes against the TikTok version:

@@ -1,7 +1,7 @@
 """Generate the playable's sound effects with ElevenLabs (text to sound effects).
 
-  python google-ads/build/gen_sfx.py </dev/null            -> every effect missing from assets/sfx-src/
-  python google-ads/build/gen_sfx.py press win </dev/null  -> regenerate only those
+  python google-ads-ingame/build/gen_sfx.py </dev/null            -> every effect missing from assets/sfx-src/
+  python google-ads-ingame/build/gen_sfx.py press win </dev/null  -> regenerate only those
 
 The key comes from ELEVENLABS_API_KEY; if it is not in the environment it is read from
 the repo-root .env (written by `npx -y @elevenlabs/cli@latest onboard init`, gitignored).

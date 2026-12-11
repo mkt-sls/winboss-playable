@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "index.html"
-OUT_DIR = ROOT / "google-ads-doublewheels"   # google-ads/ holds the InGame slot playable
+OUT_DIR = ROOT / "google-ads-doublewheels"   # google-ads-ingame/ holds the InGame slot playable
 OUT_HTML = OUT_DIR / "index.html"
 OUT_ZIP = ROOT / "winboss-playable-google-ads.zip"
 
@@ -59,7 +59,7 @@ NEW_FIT = """  function fit() {
 # red wheel instance at (1481,730) -> centre (1831,1080), half off-stage bottom-right until step 2.
 # Wheelbox scale = 688.5246 / 334 = 2.06145. Red rest offset = (871,490) stage px = (422.52,237.70) wheel units.
 LAND_BG = OUT_DIR / "src" / "bg_land.webp"   # Figma 45:2303 "bg" 1920x1080, webp q82
-LAND_LIC = OUT_DIR / "src" / "license.png"   # from the ingame branch (google-ads/build/assets/license.png), 939x43 = 2x of 469x21.5
+LAND_LIC = OUT_DIR / "src" / "license.png"   # from the ingame branch (google-ads-ingame/build/assets/license.png), 939x43 = 2x of 469x21.5
 LAND_CSS = """/* ---------- landscape (Google Ads): stage 1920x1080, Figma 45:1388 ---------- */
 #bgL{display:none}
 .L #stage{width:1920px;height:1080px;margin:-540px 0 0 -960px;background:#030022}
@@ -114,7 +114,7 @@ QA_START = "  /* ---------- QA only: ?debug=1"
 QA_END = "  $('pop1').addEventListener('click', closePop1);"
 
 
-# Montserrat 700 subset (same file as the InGame playable, google-ads/build/assets/M700.woff2).
+# Montserrat 700 subset (same file as the InGame playable, google-ads-ingame/build/assets/M700.woff2).
 # Ink metrics per 1px of font size, measured in Chrome with canvas measureText on this file (out/calib.py):
 OFFER_FONT = ROOT / "google-ads-doublewheels" / "src" / "M700.woff2"
 CAP = 0.71875 + 0.015625     # ink height of "300", "ROTIRI", "GRATUITE" (ascent + descent incl. O/0 overshoot)
