@@ -8,6 +8,7 @@
 | AlbaNeagra cups | `google-ads-cups/` | https://mkt-sls.github.io/winboss-playable/google-ads-cups/ |
 | GiftBox (LP Cadou) | `google-ads-giftbox/` | https://mkt-sls.github.io/winboss-playable/google-ads-giftbox/ |
 | GameCards | `google-ads-cards/` | https://mkt-sls.github.io/winboss-playable/google-ads-cards/ |
+| ScratchCard | `google-ads-scratchcard/` | https://mkt-sls.github.io/winboss-playable/google-ads-scratchcard/ |
 | Template for the next one | `template/` | https://mkt-sls.github.io/winboss-playable/template/ |
 
 Decisions and past mistakes: [`docs/adr/`](docs/adr/README.md). New playable: [`template/README.md`](template/README.md).
@@ -270,3 +271,43 @@ python -I google-ads-cards/build/build.py </dev/null         # writes index.html
 - Tap targets at 480x320: each card takes 44 px (card 37.5 px plus half the gap), the sound button 44x44.
 
 Not verified locally: `window.ExitApi` stays undefined outside Google's ad container, so in a local preview the CTA only logs to the console. Run the zip through the HTML5 validator in Google Ads before launch.
+
+---
+
+# WinBoss "ScratchCard" - Google Ads HTML5 playable
+
+Built from the Figma file WB, page `70:7336` "32590 - [Winboss][UI/UX][Ads] - Scratch Card" (desktop `70:7337` / `70:7431` / `70:7700`, mobile `70:7518` / `70:7604` / `70:7796`, symbols `70:7845`, button `70:7867`). Zip named from the brief: ticket 32589.
+
+## Flow
+
+- Title RĂZUIEȘTE ȘI CÂȘTIGĂ, a gold scratch card with six "?" and the strip "Găsește 3 simboluri identice și ia bonusul!".
+- The player scratches with a finger or the mouse (a canvas over the card, erased inside the inner rectangle only, so the gold frame stays), or taps "Răzuiește automat", which scratches the card in a zig-zag in about 1.4 s.
+- At 55% of the card scratched (counted on a 24x16 grid, no pixel reads) the foil fades. Under it, fixed in code: cherry, 200 ROTIRI, bell / 200 ROTIRI, seven, 200 ROTIRI (Figma "2 · revealed"). Only the winning coins say 200 ROTIRI (brief). They grow and glow, the other three dim.
+- The pop-up opens 1.9 s after the reveal: the Figma pop-up (dark card, glow) with the full offer from the brief: FELICITĂRI! AI CÂȘTIGAT, 200 ROTIRI, FĂRĂ DEPUNERE, + 2 MIN. ROTIRI & 25 RON FREEBET, REVENDICĂ BONUSUL calling `ExitApi.exit()`, and the licence under it (ADR-0007). The game behind blurs.
+- Sound: synthesised in code (template `SYN` plus a short "scratch" noise, the glass-bell pop-up), built on the first tap; 44 px mute button top right.
+- Portrait is the mobile frame at 2x (750x1456), landscape the desktop frame (1920x1080). On landscape phones (height up to 540) the hint strip and the button are enlarged, because Figma's 22 px hint text is 8 px at 844x390 (ADR-0005).
+
+## Files
+
+- `google-ads-scratchcard/index.html` - the playable, every asset inlined (about 1.9 MB).
+- `google-ads-scratchcard/32589 - [Winboss][HTML5][Ads] - ScratchCard.zip` - the upload file (about 1.4 MB).
+- `google-ads-scratchcard/build/` - `template.html`, `build.py`, `prep_assets.py` and the prepared `assets/`.
+
+## Rebuild
+
+```sh
+python -I google-ads-scratchcard/build/prep_assets.py </dev/null   # Figma renders in _src/scratchcard -> assets, font subsets
+python -I google-ads-scratchcard/build/build.py </dev/null         # writes index.html + zip; #revealed or #pop in the URL skip ahead
+```
+
+`_src/scratchcard` (gitignored) holds the Figma renders listed in `prep_assets.py`. Text in Gotham Pro (title, hint, pop-up offer) is image; the two button labels are live Montserrat (SemiBold, Bold) subsets.
+
+## Google Ads requirements
+
+- `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`. One CTA tap = one exit (tested with a stubbed ExitApi).
+- `<meta name="ad.orientation" content="portrait,landscape">` only, no `ad.size` (ADR-0003).
+- One file in the zip; the only external request is `exitapi.js`; no self-closing tags; checked by `build.py`.
+- Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
+- Tap targets measured at 480x320: "Răzuiește automat" 53 px high, CTA 56 px, sound 44x44; the card itself is the scratch area.
+
+Not verified locally: `window.ExitApi` outside Google's ad container, the Google Ads preview and HTML5 validator, policy review.
