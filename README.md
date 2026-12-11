@@ -65,7 +65,22 @@ python -I google-ads/build/build.py </dev/null               # out/preview.html 
 - `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
 - `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480 (when both are present, orientation wins).
 - One file in the zip, about 1.5 MB (limit 5 MB). No external requests except `exitapi.js`.
-- Fonts are embedded woff2 (an allowed format). SVG elements use explicit end tags. No iframes, no sound.
+- Fonts are embedded woff2 (an allowed format). SVG elements use explicit end tags. No iframes.
+- Sound: five ElevenLabs effects inlined as MP3 data URIs inside `index.html`. The bundle cannot hold audio files, because it may only contain CSS/GIF/HTML/JPEG/JS/PNG/SVG (per /12771973). The audio context is created on the player's first touch and nothing plays before the spin button is tapped, following the note in /9981650 that sound should not start before the user interacts. Until a clip is decoded, or if decoding fails, a WebAudio-synthesised stand-in plays.
+
+### Sound
+
+| File (`google-ads/build/assets/sfx-src/`) | Fires on |
+|---|---|
+| `press.mp3` | spin button, REVENDICĂ BONUSUL |
+| `spin.mp3` | looped while the reels turn |
+| `stop.mp3` | each of the 5 reels landing |
+| `win.mp3` | the winning line; two semitones higher on each spin |
+| `bigwin.mp3` | the pop-up opening |
+
+`gen_sfx.py` generates them with ElevenLabs (`eleven_text_to_sound_v3`; prompts and lengths are in the file). It reads `ELEVENLABS_API_KEY` from the gitignored `.env` in the repo root, which `npx -y @elevenlabs/cli@latest onboard init` writes. The key is only used at build time and never reaches the playable. It only generates missing files: pass names to redo one, for example `python google-ads/build/gen_sfx.py win </dev/null`. The five took 84 credits on 2026-12-11.
+
+`build.py` peak-normalises each clip to -1 dB and converts it to mono 22.05 kHz VBR MP3 (39 KB for all five). It fails above 80 KB: shorten a clip rather than raising the bitrate. All mixing levels are set in one place, `SFX_GAIN` in `template.html`.
 - License shown on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
 
 Not verified locally: `exitapi.js` returns 200, but `window.ExitApi` stays undefined outside Google's ad container, so the CTA only logs to the console in a local preview. Run the zip through the HTML5 validator in Google Ads before launch.
