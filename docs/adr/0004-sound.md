@@ -12,7 +12,6 @@ Status: Accepted (2026-12-11), corrected the same day
 - Either source is fine: effects synthesised in code (the `SYN` block in `template/build/template.html`, glass-bell pop-up, zero bytes) or short mp3s inlined as data URIs (mono, about 40 KB for five clips, as InGame's `build.py` does). Pick per playable; audio files never sit in the zip as separate files.
 - The AudioContext is created on the first tap; the intro is silent. Suspend on `visibilitychange`.
 - Unlock on `pointerdown`, `pointerup`, `touchend`, `click` and `keydown`. On a phone a finger's `pointerdown` is not a user gesture (only a mouse `pointerdown` is); the finger counts when it lifts or clicks. `sfx()` drops a sound unless the context is running or a gesture came in the last 400 ms (`template/build/template.html`).
-- Sound also when the iPhone is on silent (owner, 2026-12-11: "ar trb sa se auda si cand e pe silentios"). On the first gesture the page sets `navigator.audioSession.type = "playback"` where Safari has it, otherwise plays a looping 10 ms silent wav in an `<audio>` element (iOS only), and starts a 1-sample buffer to wake the context. Only a "suspended" context drops sounds; Safari's "interrupted" state does not. In `template/` and ScratchCard; not verified on a real iPhone yet.
 - No background music.
 - 44x44 mute button, fixed top-right of the viewport (safe-area aware), above the pop-up.
 
