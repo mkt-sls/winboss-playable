@@ -138,6 +138,46 @@ Not verified locally: `window.ExitApi` stays undefined outside Google's ad conta
 
 ---
 
+# WinBoss "GiftBox" (LP Cadou) - Google Ads HTML5 playable
+
+Built from the Figma file WB, page `61:4887` "29812 - [Winboss][LP] - LP Cadou" (Desktop 1925x960, Mob 375x701, promo-popup `61:5427`), and behaves like the LP at https://lp.winboss.ro/casino/online/cadou-rotiri-gratuite-fara-depunere/.
+
+## Flow
+
+- "Alege cadoul și câștigă" over the offer (200 ROTIRI FĂRĂ DEPUNERE + 2 MIN. ROTIRI | 25 RON FREEBET FĂRĂ DEPUNERE), three gift boxes on the glass table, an arrow bobbing over each. The boxes shake one after another while waiting, as on the LP.
+- Any box wins: the tapped box shakes, bursts open in a gold light with sparkles, the other two dim, then the pop-up opens. Taps after the first are ignored.
+- Pop-up: the Figma promo-popup (FELICITĂRI! AI CÂȘTIGAT, 200 ROTIRI FĂRĂ DEPUNERE + 2 MIN. ROTIRI | 25 RON FREEBET, FĂRĂ DEPUNERE). The LP's email field and "Vreau rotirile" button are replaced by one REVENDICĂ BONUSUL button that calls `ExitApi.exit()` (an ad cannot collect an email; owner's choice on 2026-12-11), then the licence. No close button.
+- Header: logo only; the LP's "Conectare" button is left out (owner's choice).
+- The background keeps the woman from the LP, as the owner asked. Google Ads may still flag it under its sexual-content policy; that risk was accepted on 2026-12-11.
+- Sound: the Mixkit clips of the cups playable (tap, knock, lift, win, fanfare), created on the first tap, plus the 44px mute button top right.
+- Portrait uses the Mob layout at 2x (750x1402), landscape the Desktop layout (1925x960).
+
+## Files
+
+- `google-ads-giftbox/index.html` - the playable, every asset inlined.
+- `google-ads-giftbox/winboss-giftbox-google-playable.zip` - the upload file (`index.html` at the zip root), about 1.9 MB.
+- `google-ads-giftbox/build/` - `template.html`, `build.py`, `prep_assets.py` and the prepared `assets/`.
+
+## Rebuild
+
+```sh
+python -I google-ads-giftbox/build/prep_assets.py </dev/null   # from Figma renders in _src/giftbox (gitignored)
+python -I google-ads-giftbox/build/build.py </dev/null         # writes index.html + zip; #pop in the URL opens the pop-up at once
+```
+
+How the assets were made: every image is a `get_screenshot contentsOnly=true` render. The BG symbols have the table, boxes and arrows baked in, so instances were placed on a temporary Figma page with their "Object" group hidden, and the page was deleted. `get_screenshot` never renders above a node's own size, so the 2x images come from copies rescaled x2 on that page. Text (Gotham Pro, Spectral, Gotham Office Narrow) stays as Figma renders; only the button text is live (Inter ExtraBold subset, the Figma button font).
+
+## Google Ads requirements
+
+- `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()` (checked with a stubbed ExitApi: one tap, one exit).
+- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480.
+- One file in the zip, about 1.9 MB (limit 5 MB). The only external request is `exitapi.js`; `build.py` fails on any other URL, a self-closing tag or a zip over 5 MB.
+- Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil (the same number is in the LP footer).
+
+Not verified locally: `window.ExitApi` stays undefined outside Google's ad container. Run the zip through the HTML5 validator in Google Ads before launch.
+
+---
+
 # WinBoss "DoubleWheels" - Google Ads version (App campaigns, HTML5 playable)
 
 Built from the TikTok `index.html` by `build_google_ads.py`, so both stay identical in look and flow. After changing `index.html`, rebuild:
