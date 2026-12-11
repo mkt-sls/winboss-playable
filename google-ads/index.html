@@ -46,7 +46,13 @@ text-shadow:0 4px 26px rgba(254,255,147,.74),1px 2px 0 #001c25}
 #reelFrame{left:0;top:0;width:933px;height:772px}
 /* cards area 871x625 at (31,74); columns at 0/179/351/513/692 (Figma 40:2248) */
 #cards{left:31px;top:74px;width:871px;height:625px}
-.col{position:absolute;top:-30px;width:227px;height:685px;overflow:hidden}
+.col{position:absolute;top:-30px;width:227px;height:685px;overflow:hidden;
+/* while spinning, symbols fade to transparent at the top and bottom edge instead of being cut.
+   At rest the mask is taller than the column, so the fades sit outside it and nothing is faded. */
+-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 90px,#000 calc(100% - 90px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 90px,#000 calc(100% - 90px),transparent 100%);
+-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:50% 50%;mask-position:50% 50%;
+-webkit-mask-size:100% calc(100% + 200px);mask-size:100% calc(100% + 200px);transition:-webkit-mask-size .3s ease,mask-size .3s ease}
+#cards.spinning .col{-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .strip{position:absolute;left:24px;top:30px;width:179px;will-change:transform}
 .cell{position:absolute;left:0;width:179px;height:179px}
 .cell img{position:absolute;left:0;top:0;width:179px;height:179px}
@@ -250,7 +256,7 @@ function rnd(){return SYM[Math.floor(Math.random()*SYM.length)]}
 
 function spin(){
   if(busy||spun>=3)return; busy=true; spinBtn.disabled=true; spinBtn.className="abs go";
-  lines.innerHTML="";
+  lines.innerHTML=""; cards.className="abs spinning";
   var res=SPINS[spun];
   nEl.textContent=String(2-spun);
   var done=0;
@@ -272,6 +278,7 @@ function spin(){
   cur=res.grid.map(function(c){return c.slice()});
 }
 function land(res){
+  cards.className="abs";
   /* reels have stopped: stop the button turning too (it stays disabled until the win label is gone) */
   spinBtn.className="abs";
   /* light the winning cells */
