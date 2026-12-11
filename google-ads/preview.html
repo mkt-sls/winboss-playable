@@ -38,7 +38,9 @@ text-shadow:0 4px 26px rgba(254,255,147,.74),1px 2px 0 #001c25}
 .P #title span{display:inline}
 
 /* ---------- reel (natural 933x772 = Figma 40:71) ---------- */
-#reel{left:0;top:0;width:933px;height:772px;transform-origin:0 0;z-index:3}
+#reel{left:0;top:0;width:933px;height:772px;transform-origin:0 0;z-index:3;transition:filter .35s ease}
+/* on a win the reel steps back so the win label is the only thing in focus */
+#reel.dim{filter:blur(7px) brightness(.55) saturate(.8)}
 .L #reel{transform:translate(101px,154px)}
 .P #reel{transform:translate(6px,316px) scale(.7931)}
 #reelFrame{left:0;top:0;width:933px;height:772px}
@@ -99,8 +101,8 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;tex
 
 /* ---------- win toast over the reel ---------- */
 #toast{z-index:8;pointer-events:none;opacity:0;text-align:center;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1)}
-.L #toast{left:101px;top:390px;width:933px}
-.P #toast{left:0;top:500px;width:750px}
+.L #toast{left:101px;top:479px;width:933px}
+.P #toast{left:0;top:566px;width:750px}
 #toast.show{opacity:1;transform:scale(1)}
 #toast div{display:inline-block;padding:18px 44px;border-radius:999px;background:rgba(6,4,30,.86);border:2px solid #f7c360;box-shadow:0 0 40px rgba(247,195,96,.6)}
 #toast span{display:block;font-weight:900;text-transform:uppercase;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap}
@@ -248,7 +250,7 @@ var SPINS=[
 ];
 var START=[["diamond","cherry","dog"],["boss","crown","woman"],["cherry","diamond","boss"],["crown","woman","cherry"],["dog","boss","diamond"]];
 var FILL=14;
-var cards=document.getElementById("cards"), lines=document.getElementById("lines");
+var reel=document.getElementById("reel"), cards=document.getElementById("cards"), lines=document.getElementById("lines");
 var spinBtn=document.getElementById("spin"), nEl=document.getElementById("n"), hint=document.getElementById("hint");
 var toast=document.getElementById("toast"), toastTxt=document.getElementById("toastTxt");
 var slots=document.querySelectorAll(".slot"), pop=document.getElementById("pop");
@@ -302,13 +304,15 @@ function land(res){
   var d="M"+res.line.map(function(p){return CX[p[0]]+" "+CY[p[1]]}).join(" L");
   lines.innerHTML='<path class="glow draw" d="'+d+'"></path><path class="core draw" d="'+d+'"></path>';
   slots[spun].className="slot on";
-  toastTxt.textContent=res.prize; toast.className="abs show";
+  toastTxt.textContent=res.prize;
   spun++;
+  /* let the line draw first (0.55s), then blur the reel and pop the label */
+  setTimeout(function(){reel.className="abs dim"; toast.className="abs show";},600);
   setTimeout(function(){
-    toast.className="abs";
+    toast.className="abs"; reel.className="abs";
     if(spun<3){busy=false; spinBtn.disabled=false; spinBtn.className="abs idle";}
     else setTimeout(openPop,350);
-  },1500);
+  },2200);
 }
 function openPop(){
   pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";
