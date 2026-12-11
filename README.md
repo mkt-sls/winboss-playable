@@ -42,7 +42,7 @@ Built from the Figma file WB: page `40:2` (LP "InGame - NoDep", Desktop 1920x108
 ## Flow
 
 - 5x3 slot, 3 tries. Each spin pays one line and one part of the offer: spin 1 = 200 ROTIRI (middle row of diamonds), spin 2 = 2 MIN. ROTIRI (V of cherries), spin 3 = 25 RON FREEBET (inverted V of crowns). A tracker under the reel fills one slot per spin.
-- After spin 3 the pop-up opens with the full offer and a REVENDICĂ ROTIRILE button that calls `ExitApi.exit()`.
+- After spin 3 the pop-up opens with the full offer and a REVENDICĂ BONUSUL button that calls `ExitApi.exit()`.
 - Portrait and landscape share one DOM: portrait uses the Mob layout at 2x (750x1456), landscape the Desktop layout (1920x1080). The stage is scaled to fit; the blurred background fills the letterbox.
 
 ## Files
