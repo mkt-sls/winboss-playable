@@ -18,5 +18,7 @@ Status: Accepted (2026-12-11, client spec given by the owner: "clientul vrea asa
 ## Why `ad.size` 320x480 was wrong on our ads
 `ad.size` 320x480 is the client's "portrait" tag. Our ads play in both orientations, so the tag told Google something different from what the ad does. It was added on the claim that Google's "missing a primary .HTML file" error looks for `ad.size`; that claim was never linked to a source or reproduced.
 
-## Still to do
-On 2026-12-11 InGame, Cups, GiftBox, DoubleWheels and Cards on main all carry `ad.size` 320x480 next to `ad.orientation`. Branch `design-mkt-1/double-wheels` (d000edc) removed it for three of them but is cut from an old main and is not merged.
+## Ads already delivered
+InGame, Cups, GiftBox, DoubleWheels and Cards on main carry `ad.size` 320x480 next to `ad.orientation`. The client uploaded all of them to Google Ads and they were accepted (owner, 2026-12-11), so they are **not rebuilt**. Which zips the client uploaded for 2 Wheels, InGame and Cups (main, or the d000edc copies without `ad.size` on branch `design-mkt-1/double-wheels`) is not known.
+
+If one of them is rebuilt for any other reason, it drops `ad.size` then.
