@@ -215,32 +215,76 @@ function intro(){
   later(2600,function(){state="ready"; mix.className="abs btn on";});
 }
 
-/* sound: Mixkit sound effects (Mixkit Sound Effects Free License: commercial use, online ads, no attribution),
-   trimmed by prep_sfx.py and inlined as mp3. Decoded at load in an OfflineAudioContext (plays nothing); the
-   AudioContext that plays them is created on the first tap (Google: sound must not start before the user
-   interacts), so the intro is always silent. */
-var SND={tap:"{{snd:sfx_tap.mp3}}",whoosh:"{{snd:sfx_whoosh.mp3}}",knock:"{{snd:sfx_knock.mp3}}",
-  lift:"{{snd:sfx_lift.mp3}}",win:"{{snd:sfx_win.mp3}}",fanfare:"{{snd:sfx_fanfare.mp3}}"};
-var VOL={tap:.6,whoosh:.45,knock:.7,lift:.8,win:.9,fanfare:.8};
-var BUF={}, AC=null, master=null, muted=false;
-(function decodeAll(){
-  var O=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!O)return;
-  var oc; try{oc=new O(1,1,44100);}catch(e){return;}
-  Object.keys(SND).forEach(function(k){
-    var b64=SND[k].split(",")[1], bin=atob(b64), u=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    var ok=function(buf){BUF[k]=buf;}, p=oc.decodeAudioData(u.buffer,ok,function(){});
-    if(p&&p.catch)p.catch(function(){});
-  });
+/* sound: synthesised in code, no audio files in the ad. Google Ads showed no preview for the bundle while
+   six mp3 effects were inlined in it as base64. Each effect is computed sample by sample (SYN below) into
+   an AudioBuffer after the AudioContext is created on the first tap (Google: sound must not start before the
+   user interacts), so the intro is always silent. */
+/*SYN-START*/
+var SYN=(function(){
+  var TAU=Math.PI*2, seed=11;
+  function rnd(){seed=(seed*16807)%2147483647; return seed/1073741823.5-1;}
+  /* state-variable band-pass filter, for noise swells */
+  function bp(){var lo=0,ba=0; return function(v,fc,sr,q){var f=2*Math.sin(Math.PI*Math.min(fc,sr/6)/sr);
+    lo+=f*ba; var hi=v-lo-q*ba; ba+=f*hi; return ba;};}
+  /* a struck metal or glass partial set: [freq, amp, decay s] */
+  function ring(t,parts,mul){var v=0;for(var i=0;i<parts.length;i++){var p=parts[i];
+    v+=p[1]*Math.sin(TAU*p[0]*(mul||1)*t)*Math.exp(-t/p[2]);}return v;}
+  /* short high blips, the "sparkle" in the lift and the pop-up */
+  function sparkles(count,from,to,lo,hi){var s=[];for(var i=0;i<count;i++)
+    s.push([from+(to-from)*(i+.5*(rnd()+1))/count, lo+(hi-lo)*.5*(rnd()+1), .35+.3*rnd()]);return s;}
+  function spark(t,s){var v=0;for(var i=0;i<s.length;i++){var dt=t-s[i][0];
+    if(dt>=0&&dt<.25)v+=s[i][2]*Math.sin(TAU*s[i][1]*dt)*Math.exp(-dt/.045)*Math.min(1,dt/.002);}return v;}
+  var COIN=[[1,1,.5],[2.01,.35,.25],[3.02,.18,.12],[4.17,.08,.06]];
+  var FX={
+    tap:[.09,function(x,sr,n){for(var i=0;i<n;i++){var t=i/sr;
+      x[i]=Math.exp(-t/.011)*(Math.sin(TAU*1900*t)+.45*Math.sin(TAU*3800*t))+(t<.002?.6*rnd():0);}}],
+    whoosh:[.5,function(x,sr,n){var f=bp();for(var i=0;i<n;i++){var t=i/sr, u=t/.5,
+      e=Math.pow(Math.sin(Math.PI*Math.min(1,u)),2); x[i]=e*f(rnd(),500+1500*Math.sin(Math.PI*u),sr,.9);}}],
+    knock:[.5,function(x,sr,n){var P=[[620,1,.09],[1480,.6,.06],[2650,.45,.04],[3900,.3,.03],[5230,.2,.02]];
+      for(var i=0;i<n;i++){var t=i/sr; x[i]=ring(t,P)+(t<.004?.8*rnd()*(1-t/.004):0);}}],
+    lift:[1.2,function(x,sr,n){var f=bp(), S=sparkles(14,.05,.95,2600,6200);
+      for(var i=0;i<n;i++){var t=i/sr, e=Math.min(1,t/.25)*Math.exp(-Math.max(0,t-.25)/.25);
+        x[i]=.8*e*f(rnd(),600+3400*Math.min(1,t/.6),sr,.7)+.45*spark(t,S);}}],
+    win:[1.3,function(x,sr,n){var S=sparkles(8,.15,.9,3000,6500);
+      for(var i=0;i<n;i++){var t=i/sr, v=.7*ring(t,[[988,1,.06],[1976,.3,.04]]);
+        if(t>=.085)v+=ring(t-.085,COIN,1319); x[i]=v+.25*spark(t,S);}}],
+    fanfare:[2.6,function(x,sr,n){var N=[523.25,659.25,783.99,1046.5], S=sparkles(22,.35,2.2,2800,6500);
+      for(var i=0;i<n;i++){var t=i/sr, v=0;
+        for(var k=0;k<4;k++){var dt=t-k*.11; if(dt<0)continue;
+          var last=k===3, e=Math.min(1,dt/.006)*Math.exp(-dt/(last?.9:.22)),
+              vib=last?1+.004*Math.sin(TAU*5.5*dt)*Math.min(1,dt/.4):1, ph=TAU*N[k]*vib*dt;
+          v+=e*(Math.sin(ph)+.45*Math.sin(2*ph)+.25*Math.sin(3*ph)+.12*Math.sin(4*ph));}
+        if(t>=.33){var d2=t-.33, e2=Math.min(1,d2/.08)*Math.exp(-d2/.8);
+          v+=.35*e2*(Math.sin(TAU*523.25*d2)+Math.sin(TAU*659.25*d2)+Math.sin(TAU*783.99*d2));}
+        x[i]=v+.5*spark(t,S);}}]
+  };
+  /* render(name, sampleRate) -> Float32Array, peak 0.9, 15 ms fade-out */
+  return function(name,sr){var fx=FX[name], n=Math.ceil(fx[0]*sr), x=new Float32Array(n), pk=0, i;
+    fx[1](x,sr,n); var fo=Math.round(.015*sr);
+    for(i=0;i<fo;i++)x[n-1-i]*=i/fo;
+    for(i=0;i<n;i++)pk=Math.max(pk,Math.abs(x[i])); if(pk>0)for(i=0;i<n;i++)x[i]*=.9/pk;
+    return x;};
 })();
+/*SYN-END*/
+var VOL={tap:.55,whoosh:.4,knock:.6,lift:.6,win:.75,fanfare:.6};
+var BUF={}, AC=null, master=null, muted=false;
+function build(name){
+  if(BUF[name]||!AC)return BUF[name];
+  try{var x=SYN(name,AC.sampleRate), b=AC.createBuffer(1,x.length,AC.sampleRate);
+    b.getChannelData(0).set(x); BUF[name]=b;}catch(e){}
+  return BUF[name];
+}
 function unlock(){
   if(AC){if(AC.state==="suspended")AC.resume();return;}
   var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
-  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);}catch(e){AC=null;}
+  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);}catch(e){AC=null;return;}
+  /* the tap sound now, the rest one per frame so the first tap does not stutter */
+  build("tap"); var rest=["whoosh","knock","lift","win","fanfare"];
+  (function next(){if(rest.length){build(rest.shift()); setTimeout(next,16);}})();
 }
 /* rate: the whoosh is sped up a little for the fast late swaps */
 function sfx(name,rate){
-  if(!AC||muted||!BUF[name])return;
+  if(!AC||muted||!build(name))return;
   try{
     var s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[name];
     if(rate)s.playbackRate.value=rate; g.gain.value=VOL[name];
