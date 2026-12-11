@@ -14,8 +14,8 @@ import base64, os, re, zipfile
 # ---- set per playable -------------------------------------------------------------------------------
 # ADR-0009: the client's ticket name, written by the build, never renamed by hand afterwards
 ZIP_NAME = '00000 - [Winboss][HTML5][Ads] - Template.zip'
-# ADR-0003: open question. False = only ad.orientation (the client's spec, branch design-mkt-1/double-wheels)
-AD_SIZE = False
+# ADR-0003, client spec: 'portrait,landscape' for an ad that adapts, 'portrait' or 'landscape' for a one-way variant
+ORIENTATION = 'portrait,landscape'
 # ADR-0007: licence that must appear (alt text) on the game screen and in the pop-up
 LICENCE = 'L1213823W001269'
 # ------------------------------------------------------------------------------------------------------
@@ -36,7 +36,8 @@ def uri(name):
 
 
 html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
-html = html.replace('<!--AD_SIZE-->', '<meta name="ad.size" content="width=320,height=480">' if AD_SIZE else '')
+assert ORIENTATION in ('portrait,landscape', 'portrait', 'landscape'), ORIENTATION
+html = html.replace('<!--ORIENTATION-->', f'<meta name="ad.orientation" content="{ORIENTATION}">')
 html = re.sub(r'\{\{(?:img|font|svg):([\w.-]+)\}\}', lambda m: uri(m.group(1)), html)
 
 errors = []
@@ -55,7 +56,8 @@ check('ExitApi.exit()' in html, 'no ExitApi.exit() call')
 check(not re.search(r'<[a-zA-Z][^<>]*/>', html), 'self-closing tag (write <path ...></path>)')
 check('<iframe' not in html.lower(), 'iframe')
 # ADR-0003
-check('name="ad.orientation" content="portrait,landscape"' in head, 'ad.orientation meta missing')
+check(head.count('name="ad.orientation"') == 1 and f'content="{ORIENTATION}"' in head, 'exactly one ad.orientation meta')
+check('ad.size' not in head, 'ad.size: the client wants only ad.orientation (ADR-0003)')
 # ADR-0004: an mp3 inlined as data:audio left the Cups bundle with no preview in Google Ads (commit 171842a)
 check('data:audio' not in html, 'data:audio found: synthesise the sound in code (ADR-0004)')
 check('AudioContext' not in html or 'pointerdown' in html, 'AudioContext must be created on the first tap')

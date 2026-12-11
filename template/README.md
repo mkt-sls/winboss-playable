@@ -7,7 +7,7 @@ https://mkt-sls.github.io/winboss-playable/template/ (`#pop` opens the pop-up). 
 
 1. `git fetch` and cut `design-mkt-1/<Name>` from `origin/main` in its own worktree (ADR-0001).
 2. Copy `template/` to `google-ads-<name>/`.
-3. In `build/build.py` set `ZIP_NAME` from the ticket (ADR-0009) and leave `AD_SIZE` as ADR-0003 says.
+3. In `build/build.py` set `ZIP_NAME` from the ticket (ADR-0009) and `ORIENTATION` (portrait,landscape / portrait / landscape, ADR-0003).
 4. Put Figma renders in `_src/<name>/` and write `build/prep_assets.py` to turn them into `build/assets/` (ADR-0006).
 5. In `build/template.html` set the two stage sizes (CSS and `STAGE`), replace the `#game` block, keep sound, pop-up, licence, ExitApi, fit as they are.
 6. `python -I google-ads-<name>/build/build.py </dev/null` until it passes.
@@ -35,5 +35,5 @@ https://mkt-sls.github.io/winboss-playable/template/ (`#pop` opens the pop-up). 
 ## What build.py refuses
 
 External URL other than exitapi.js, exitapi.js not in `<head>`, no `ExitApi.exit()`, self-closing tag, iframe,
-missing `ad.orientation`, any `data:audio`, licence missing from screen or pop-up, GRATIS, em-dash in visible text,
+missing `ad.orientation` or any `ad.size`, any `data:audio`, licence missing from screen or pop-up, GRATIS, em-dash in visible text,
 unresolved `{{placeholder}}`, file types other than png/jpg/svg/woff2, zip over 5 MB.
