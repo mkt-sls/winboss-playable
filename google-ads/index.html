@@ -275,6 +275,8 @@ function spin(){
   cur=res.grid.map(function(c){return c.slice()});
 }
 function land(res){
+  /* reels have stopped: stop the button turning too (it stays disabled until the win label is gone) */
+  spinBtn.className="abs";
   /* light the winning cells */
   res.line.forEach(function(p){
     var cell=cols[p[0]].strip.children[p[1]]; cell.className="cell win";
