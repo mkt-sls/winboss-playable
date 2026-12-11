@@ -17,4 +17,4 @@ Status: Accepted (2026-12-11), one follow-up open
 
 ## Open
 - InGame (5 ElevenLabs mp3) and GiftBox (5 Mixkit mp3) on main still inline `data:audio/mpeg`, the same pattern that broke the Cups preview. Not known whether they preview in Google Ads.
-- Cards (worktree, uncommitted) copied the old buzzy fanfare, not the glass bells.
+- Cards (`google-ads-cards/`, merged in PR #14) still has the old buzzy pop-up fanfare, not the glass bells.

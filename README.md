@@ -7,6 +7,7 @@
 | InGame slot | `google-ads-ingame/` | https://mkt-sls.github.io/winboss-playable/google-ads-ingame/ |
 | AlbaNeagra cups | `google-ads-cups/` | https://mkt-sls.github.io/winboss-playable/google-ads-cups/ |
 | GiftBox (LP Cadou) | `google-ads-giftbox/` | https://mkt-sls.github.io/winboss-playable/google-ads-giftbox/ |
+| GameCards | `google-ads-cards/` | https://mkt-sls.github.io/winboss-playable/google-ads-cards/ |
 | Template for the next one | `template/` | https://mkt-sls.github.io/winboss-playable/template/ |
 
 Decisions and past mistakes: [`docs/adr/`](docs/adr/README.md). New playable: [`template/README.md`](template/README.md).
