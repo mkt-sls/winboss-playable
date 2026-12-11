@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="ad.orientation" content="portrait,landscape">
+<meta name="ad.size" content="width=320,height=480">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WinBoss - Joacă și câștigă</title>
+<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>
+<style>
+@font-face{font-family:"WB";font-weight:700;src:url({{font:M700.woff2}}) format("woff2")}
+@font-face{font-family:"WB";font-weight:800;src:url({{font:M800.woff2}}) format("woff2")}
+@font-face{font-family:"WB";font-weight:900;src:url({{font:M900.woff2}}) format("woff2")}
+:root{--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});
+--gold:linear-gradient(72deg,#f7c360 0%,#fcf097 50%,#f7c360 100%);
+--btngold:linear-gradient(180deg,#fcf5b8 0%,#d1b684 50.5%,#a38047 100%)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#050418;touch-action:manipulation}
+body{position:fixed;inset:0;font-family:"WB","Montserrat","Segoe UI",Roboto,Arial,sans-serif;color:#fff}
+/* backdrop: same art as the stage, cover + blurred, so letterbox bars never show flat colour */
+#backdrop{position:absolute;inset:-40px;background:var(--bgP) center/cover no-repeat;filter:blur(18px) brightness(.55)}
+.L #backdrop{background-image:var(--bgL)}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+#stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bgP) 0 0/100% 100% no-repeat}
+.P #stage{width:750px;height:1456px;margin:-728px 0 0 -375px}
+.L #stage{width:1920px;height:1080px;margin:-540px 0 0 -960px;background-image:var(--bgL)}
+
+/* ---------- header ---------- */
+#logo{z-index:5}
+.P #logo{left:255px;top:46px;width:240px;height:55.8px}
+.L #logo{left:845px;top:51px;width:230px;height:53.5px}
+#title{z-index:5;font-weight:800;color:#fbff31;text-transform:uppercase;text-align:center;letter-spacing:-.02em;
+text-shadow:0 4px 26px rgba(254,255,147,.74),1px 2px 0 #001c25}
+.P #title{left:0;top:196px;width:750px;font-size:58px;line-height:72px;white-space:nowrap}
+.L #title{left:1110px;top:150px;width:720px;font-size:96px;line-height:108px}
+.L #title span{display:block}
+.P #title span{display:inline}
+
+/* ---------- reel (natural 933x772 = Figma 40:71) ---------- */
+#reel{left:0;top:0;width:933px;height:772px;transform-origin:0 0;z-index:3}
+.L #reel{transform:translate(101px,154px)}
+.P #reel{transform:translate(6px,316px) scale(.7931)}
+#reelFrame{left:0;top:0;width:933px;height:772px}
+/* cards area 871x625 at (31,74); columns at 0/179/351/513/692 (Figma 40:2248) */
+#cards{left:31px;top:74px;width:871px;height:625px}
+.col{position:absolute;top:-30px;width:227px;height:685px;overflow:hidden}
+.strip{position:absolute;left:24px;top:30px;width:179px;will-change:transform}
+.cell{position:absolute;left:0;width:179px;height:179px}
+.cell img{position:absolute;left:0;top:0;width:179px;height:179px}
+.cell img.crown{left:-18px;top:-22.5px;width:215px;height:224px}
+.cell.win img{animation:winpop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes winpop{0%{transform:scale(.86)}100%{transform:scale(1)}}
+#lines{left:31px;top:74px;width:871px;height:625px;overflow:visible;pointer-events:none;z-index:4}
+#lines path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#lines .glow{stroke:#ff5cf0;stroke-width:22;opacity:.45;filter:blur(8px)}
+#lines .core{stroke:#fff;stroke-width:7}
+#lines .draw{stroke-dasharray:1600;stroke-dashoffset:1600;animation:draw .55s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- spin button (Figma 40:64, 179 + glow) ---------- */
+#spin{z-index:6;border:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:50%}
+.L #spin{left:476px;top:815px;width:187px;height:187px}
+.P #spin{left:281px;top:846px;width:196px;height:196px}
+#spin img{width:100%;height:100%}
+#spin.idle{animation:pulse 1.1s ease-in-out infinite}
+#spin.go img{animation:turn .6s linear infinite}
+#spin:disabled{cursor:default}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+#hint{z-index:7;font-weight:800;text-transform:uppercase;color:#fff;text-align:center;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.8);transition:opacity .3s}
+.L #hint{left:420px;top:1010px;width:300px;font-size:26px}
+.P #hint{display:none}
+
+/* ---------- prize tracker ---------- */
+#track{z-index:6}
+.P #track{left:40px;top:1062px;width:670px}
+.L #track{left:1150px;top:400px;width:640px}
+#left{font-weight:800;text-transform:uppercase;text-align:center;letter-spacing:.04em;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#left b{color:#fbff31;font-weight:900}
+.P #left{font-size:30px;line-height:38px;margin-bottom:14px}
+.L #left{font-size:30px;line-height:40px;margin-bottom:22px}
+#slots{display:flex;gap:14px}
+.L #slots{flex-direction:column;gap:18px}
+.slot{position:relative;flex:1;border-radius:16px;border:2px solid rgba(255,255,255,.18);background:rgba(8,6,40,.72);
+display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;transition:border-color .4s,box-shadow .4s,background .4s}
+.P .slot{height:128px}
+.L .slot{height:118px;flex:none}
+.slot .q{font-weight:900;color:rgba(255,255,255,.3);font-size:56px;line-height:1}
+.slot .v{display:none;font-weight:900;text-transform:uppercase;line-height:1.02;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.slot .s{display:none;font-weight:800;text-transform:uppercase;color:#fff;letter-spacing:.04em;margin-top:6px}
+.P .slot .v{font-size:38px}.P .slot .s{font-size:19px}
+.L .slot .v{font-size:50px}.L .slot .s{font-size:22px}
+.slot.on{border-color:#f7c360;background:rgba(40,24,6,.78);box-shadow:0 0 26px rgba(247,195,96,.55),inset 0 0 18px rgba(247,195,96,.25)}
+.slot.on .q{display:none}
+.slot.on .v,.slot.on .s{display:block}
+.slot.on{animation:slotin .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slotin{0%{transform:scale(.8)}100%{transform:scale(1)}}
+
+/* ---------- win toast over the reel ---------- */
+#toast{z-index:8;pointer-events:none;opacity:0;text-align:center;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.L #toast{left:101px;top:390px;width:933px}
+.P #toast{left:0;top:500px;width:750px}
+#toast.show{opacity:1;transform:scale(1)}
+#toast div{display:inline-block;padding:18px 44px;border-radius:999px;background:rgba(6,4,30,.86);border:2px solid #f7c360;box-shadow:0 0 40px rgba(247,195,96,.6)}
+#toast span{display:block;font-weight:900;text-transform:uppercase;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap}
+.L #toast span{font-size:78px;line-height:1.05}
+.P #toast span{font-size:64px;line-height:1.05}
+
+/* ---------- footer ---------- */
+#crownDeco{z-index:2}
+.P #crownDeco{left:-16px;top:1112px;width:397px;height:408px}
+.L #crownDeco{display:none}
+#lic{z-index:6}
+.P #lic{left:115px;top:1268px;width:520px;height:23.8px}
+.L #lic{left:1236px;top:1022px;width:469px;height:21.5px}
+
+/* ---------- popup ---------- */
+#pop{position:absolute;inset:0;z-index:20;display:none;opacity:0;background:rgba(2,2,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .35s}
+#pop.show{display:block}
+#pop.vis{opacity:1}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1);text-align:center}
+#pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
+.P .card{width:680px}
+.L .card{width:760px}
+.cta{display:block;width:100%;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:12px;background:var(--btngold);
+color:#000;font:900 44px/1 "WB","Montserrat",Arial,sans-serif;text-transform:uppercase;padding:48px 20px;box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.35);animation:pulse 1.1s ease-in-out infinite}
+.lic2{display:block;margin:26px auto 0;width:469px;height:21.5px;opacity:.9}
+.gold{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hdr{font-weight:700;font-size:38px;line-height:1.2;text-transform:uppercase;color:#fff}
+
+/* variant A: LP pop-up (40:4171) + V4 offer text (41:498) */
+.vA{background:#1a1a1a;border-radius:22px;padding:56px 30px 40px}
+.vA .hdr{padding-bottom:22px;border-bottom:1px solid #373737}
+.vA .offer{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;margin:44px 0 30px}
+.vA .offer svg{position:absolute;left:50%;top:50%;width:600px;height:76px;margin:-14px 0 0 -300px}
+.vA .big{position:relative;font-weight:800;font-size:150px;line-height:.82;letter-spacing:-.04em}
+.vA .rt{position:relative;text-align:left}
+.vA .rt .r{font-weight:800;font-size:62px;line-height:.9}
+.vA .rt .f{font-weight:800;font-size:27px;margin-top:12px;white-space:nowrap;color:#fff;text-transform:uppercase}
+.chip{display:inline-block;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+padding:14px 24px;font-weight:800;font-size:25px;line-height:1;white-space:nowrap;text-transform:uppercase}
+.vA .chip{margin-bottom:44px}
+
+/* variant B: V1 stacked offer (41:239) + coupon (41:450) */
+.vB{background:radial-gradient(120% 90% at 50% 0%,#1b1360 0%,#0a0830 55%,#05041a 100%);border:2px solid rgba(247,195,96,.75);border-radius:22px;padding:52px 30px 40px;box-shadow:0 0 60px rgba(247,195,96,.28)}
+.vB .l1{font-weight:800;font-size:90px;white-space:nowrap;line-height:1;margin-top:26px;text-shadow:none;filter:drop-shadow(0 0 20px rgba(255,201,77,.45))}
+.vB .plus{display:flex;align-items:center;justify-content:center;gap:28px;margin:10px 0}
+.vB .plus i{display:block;width:200px;height:2px;border-radius:1px;box-shadow:0 0 10px rgba(245,158,11,.5),0 0 4px rgba(255,201,77,.9)}
+.vB .plus i:first-child{background:linear-gradient(90deg,rgba(255,226,154,0),#fff1c2)}
+.vB .plus i:last-child{background:linear-gradient(90deg,#fff1c2,rgba(255,226,154,0))}
+.vB .plus b{font-weight:900;font-size:56px;line-height:.8;color:#fff1c2;text-shadow:0 0 9px #ffc94d,0 0 28px rgba(245,158,11,.8)}
+.vB .l2{font-weight:800;font-size:66px;white-space:nowrap;line-height:1;filter:drop-shadow(0 0 14px rgba(255,201,77,.45))}
+.vB .row{display:flex;align-items:center;justify-content:center;gap:26px;margin:30px 0 40px}
+.vB .row .plus2{font-weight:900;font-size:56px;color:#fff1c2;text-shadow:0 0 9px #ffc94d}
+.vB .row img{width:300px;height:auto;transform:rotate(-8deg)}
+.vB .fd{font-weight:800;font-size:34px;color:#fff;text-transform:uppercase;letter-spacing:.02em;margin-top:6px}
+
+/* variant C: V3 split offer (41:442) + coupon */
+.vC{background:linear-gradient(180deg,#120d3e 0%,#07061f 100%);border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:52px 30px 40px}
+.vC .tag{display:inline-block;margin-top:30px;padding:10px 22px;border-radius:8px;border:1.5px solid rgba(247,195,96,.8);font-weight:800;font-size:30px;color:#f7c360;text-transform:uppercase;letter-spacing:.04em}
+.vC .split{display:flex;align-items:center;justify-content:center;gap:22px;margin:24px 0 12px}
+.vC .big{font-weight:800;font-size:150px;line-height:.85;letter-spacing:-.04em}
+.vC .rt{text-align:left}
+.vC .rt .r{font-weight:800;font-size:64px;line-height:.95}
+.vC .rt .chip{margin-top:14px;font-size:24px}
+.vC .cp{display:flex;justify-content:center;margin:10px 0 36px}
+.vC .cp img{width:330px;height:auto;transform:rotate(-6deg)}
+@media (prefers-reduced-motion:reduce){#spin.idle,.cta{animation:none}#spin.go img{animation:none}.slot.on,.cell.win img{animation:none}}
+</style>
+</head>
+<body class="P">
+<div id="backdrop"></div>
+<div id="stage">
+  <img id="logo" class="abs" alt="WinBoss" src="{{img:logo.png}}">
+  <div id="title" class="abs"><span>JOACĂ ȘI </span><span>CÂȘTIGĂ!</span></div>
+  <img id="crownDeco" class="abs" alt="" src="{{img:crown_deco.png}}">
+  <div id="reel" class="abs">
+    <img id="reelFrame" class="abs" alt="" src="{{img:reel.png}}">
+    <div id="cards" class="abs"></div>
+    <svg id="lines" class="abs" viewBox="0 0 871 625"></svg>
+  </div>
+  <button id="spin" class="abs idle" aria-label="Învârte"><img alt="" src="{{img:btn.png}}"></button>
+  <div id="hint" class="abs">Apasă și învârte</div>
+  <div id="track" class="abs">
+    <div id="left">Încercări rămase: <b id="n">3</b></div>
+    <div id="slots">
+      <div class="slot"><span class="q">?</span><span class="v">200 ROTIRI</span><span class="s">Fără depunere</span></div>
+      <div class="slot"><span class="q">?</span><span class="v">2 MIN.</span><span class="s">Rotiri</span></div>
+      <div class="slot"><span class="q">?</span><span class="v">25 RON</span><span class="s">Freebet</span></div>
+    </div>
+  </div>
+  <div id="toast" class="abs"><div><span id="toastTxt"></span></div></div>
+  <img id="lic" class="abs" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+
+  <div id="pop">
+<!--VARIANT_A-->
+    <div class="card vA" data-v="A">
+      <div class="hdr">Felicitări! Ai câștigat</div>
+      <div class="offer">
+        <svg viewBox="0 0 436 55" preserveAspectRatio="none"><defs><filter id="sf1" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2"></feGaussianBlur></filter><filter id="sf2" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path filter="url(#sf1)" d="M218 14L221.115 32.8415L268.406 28.1652L223.041 35.1335L249.153 51.0848L218 36.55L186.847 51.0848L212.959 35.1335L167.594 28.1652L214.885 32.8415L218 14Z" fill="#fff" fill-opacity=".5"></path><path filter="url(#sf2)" d="M218 29L348 31L218 33L88 31L218 29Z" fill="#fff"></path></svg>
+        <div class="big gold">200</div>
+        <div class="rt"><div class="r gold">ROTIRI</div><div class="f">Fără depunere</div></div>
+      </div>
+      <div class="chip">+ 2 MIN. ROTIRI &amp; 25 RON FREEBET</div>
+      <button class="cta">Revendică rotirile</button>
+      <img class="lic2" alt="" src="{{img:license.png}}">
+    </div>
+<!--/VARIANT_A-->
+<!--VARIANT_B-->
+    <div class="card vB" data-v="B">
+      <div class="hdr">Felicitări! Ai câștigat</div>
+      <div class="l1 gold">200 ROTIRI</div>
+      <div class="fd">Fără depunere</div>
+      <div class="plus"><i></i><b>+</b><i></i></div>
+      <div class="l2 gold">2 MIN. ROTIRI</div>
+      <div class="row"><span class="plus2">+</span><img alt="25 RON FREEBET" src="{{img:coupon.png}}"></div>
+      <button class="cta">Revendică rotirile</button>
+      <img class="lic2" alt="" src="{{img:license.png}}">
+    </div>
+<!--/VARIANT_B-->
+<!--VARIANT_C-->
+    <div class="card vC" data-v="C">
+      <div class="hdr">Felicitări! Ai câștigat</div>
+      <div class="tag">Fără depunere</div>
+      <div class="split">
+        <div class="big gold">200</div>
+        <div class="rt"><div class="r gold">ROTIRI</div><div class="chip">+ 2 MIN. ROTIRI</div></div>
+      </div>
+      <div class="cp"><img alt="25 RON FREEBET" src="{{img:coupon.png}}"></div>
+      <button class="cta">Revendică rotirile</button>
+      <img class="lic2" alt="" src="{{img:license.png}}">
+    </div>
+<!--/VARIANT_C-->
+  </div>
+</div>
+<script>
+var IMG={{cards}};
+(function(){
+"use strict";
+var SYM=["crown","boss","diamond","woman","cherry","dog"];
+var COLX=[0,179,351,513,692], ROWY=[0,223,446], STEP=223;
+var CX=COLX.map(function(x){return x+89.5}), CY=ROWY.map(function(y){return y+89.5});
+/* final grids, [col][row]; each spin pays exactly one line */
+var SPINS=[
+  {grid:[["boss","diamond","cherry"],["woman","diamond","dog"],["cherry","diamond","boss"],["dog","diamond","woman"],["crown","diamond","cherry"]],
+   line:[[0,1],[1,1],[2,1],[3,1],[4,1]], prize:"+200 ROTIRI"},
+  {grid:[["cherry","dog","boss"],["woman","cherry","diamond"],["boss","dog","cherry"],["diamond","cherry","woman"],["cherry","crown","dog"]],
+   line:[[0,0],[1,1],[2,2],[3,1],[4,0]], prize:"+2 MIN. ROTIRI"},
+  {grid:[["woman","dog","crown"],["diamond","crown","cherry"],["crown","boss","dog"],["cherry","crown","boss"],["dog","woman","crown"]],
+   line:[[0,2],[1,1],[2,0],[3,1],[4,2]], prize:"+25 RON FREEBET"}
+];
+var START=[["diamond","cherry","dog"],["boss","crown","woman"],["cherry","diamond","boss"],["crown","woman","cherry"],["dog","boss","diamond"]];
+var FILL=14;
+var cards=document.getElementById("cards"), lines=document.getElementById("lines");
+var spinBtn=document.getElementById("spin"), nEl=document.getElementById("n"), hint=document.getElementById("hint");
+var toast=document.getElementById("toast"), toastTxt=document.getElementById("toastTxt");
+var slots=document.querySelectorAll(".slot"), pop=document.getElementById("pop");
+var kStage=1, cols=[], cur=START.map(function(c){return c.slice()}), spun=0, busy=false;
+
+function mkCell(sym,i){
+  var c=document.createElement("div"); c.className="cell"; c.style.top=(i*STEP)+"px";
+  var im=document.createElement("img"); im.alt=""; im.src=IMG["d_"+sym]; if(sym==="crown")im.className="crown";
+  c.appendChild(im); c._sym=sym; return c;
+}
+function build(colIdx,syms){
+  var col=cols[colIdx], strip=col.strip; strip.innerHTML="";
+  syms.forEach(function(s,i){strip.appendChild(mkCell(s,i))});
+}
+for(var i=0;i<5;i++){
+  var col=document.createElement("div"); col.className="col"; col.style.left=(COLX[i]-24)+"px";
+  var strip=document.createElement("div"); strip.className="strip"; col.appendChild(strip); cards.appendChild(col);
+  cols.push({el:col,strip:strip}); build(i,cur[i]);
+}
+function rnd(){return SYM[Math.floor(Math.random()*SYM.length)]}
+
+function spin(){
+  if(busy||spun>=3)return; busy=true; spinBtn.disabled=true; spinBtn.className="abs go"; hint.style.opacity=0;
+  lines.innerHTML="";
+  var res=SPINS[spun];
+  nEl.textContent=String(2-spun);
+  var done=0;
+  cols.forEach(function(col,ci){
+    /* strip = final(3) + random(FILL) + current(3); start showing current, roll down to final */
+    var syms=res.grid[ci].concat(Array.apply(null,Array(FILL)).map(rnd)).concat(cur[ci]);
+    build(ci,syms);
+    var off=(syms.length-3)*STEP, s=col.strip;
+    s.style.transition="none"; s.style.transform="translateY("+(-off)+"px)";
+    void s.offsetHeight;
+    var dur=1.15+ci*.22;
+    s.style.transition="transform "+dur+"s cubic-bezier(.32,.02,.2,1.04)";
+    s.style.transform="translateY(0px)";
+    setTimeout(function(){
+      build(ci,res.grid[ci]); s.style.transition="none"; s.style.transform="translateY(0px)";
+      if(++done===5)land(res);
+    },dur*1000+30);
+  });
+  cur=res.grid.map(function(c){return c.slice()});
+}
+function land(res){
+  /* light the winning cells */
+  res.line.forEach(function(p){
+    var cell=cols[p[0]].strip.children[p[1]]; cell.className="cell win";
+    var im=cell.firstChild; im.className=""; im.src=IMG["w_"+cell._sym];
+  });
+  var d="M"+res.line.map(function(p){return CX[p[0]]+" "+CY[p[1]]}).join(" L");
+  lines.innerHTML='<path class="glow draw" d="'+d+'"></path><path class="core draw" d="'+d+'"></path>';
+  slots[spun].className="slot on";
+  toastTxt.textContent=res.prize; toast.className="abs show";
+  spun++;
+  setTimeout(function(){
+    toast.className="abs";
+    if(spun<3){busy=false; spinBtn.disabled=false; spinBtn.className="abs idle";}
+    else setTimeout(openPop,350);
+  },1500);
+}
+function openPop(){
+  pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";
+}
+/* the stage is letterboxed; let the pop-up use spare viewport height (up to 1.35x) so the CTA stays >= 44px */
+function sizePop(){
+  var c=null; Array.prototype.forEach.call(document.querySelectorAll(".card"),function(x){if(x.style.display!=="none")c=x});
+  if(!c||!pop.className)return;
+  var h=window.innerHeight, k=kStage, ch=c.offsetHeight*k;
+  var ps=Math.max(1,Math.min(1.35,(h*.94)/ch, (window.innerWidth*.96)/(c.offsetWidth*k)));
+  pop.style.setProperty("--ps",ps.toFixed(3));
+}
+function exit(){
+  try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
+  console.log("[WB] ExitApi not available (local preview)");
+}
+spinBtn.addEventListener("click",spin);
+Array.prototype.forEach.call(document.querySelectorAll(".cta"),function(b){b.addEventListener("click",exit)});
+
+/* preview only: #A / #B / #C picks the pop-up variant; #pop opens it at once */
+var vs=document.querySelectorAll(".card[data-v]");
+if(vs.length>1){
+  var want=(location.hash.match(/[ABC]/)||["A"])[0];
+  Array.prototype.forEach.call(vs,function(c){if(c.getAttribute("data-v")!==want)c.style.display="none"});
+}
+if(/pop/.test(location.hash)){spun=3;slots.forEach?0:0;Array.prototype.forEach.call(slots,function(s){s.className="slot on"});nEl.textContent="0";openPop();}
+
+/* fit: stage is contained in the viewport; orientation picks the layout */
+function fit(){
+  var w=window.innerWidth||document.documentElement.clientWidth, h=window.innerHeight||document.documentElement.clientHeight;
+  var land=w>h; document.body.className=land?"L":"P";
+  var sw=land?1920:750, sh=land?1080:1456;
+  var k=Math.min(w/sw,h/sh); kStage=k;
+  document.getElementById("stage").style.transform="scale("+k+")";
+  sizePop();
+}
+window.addEventListener("resize",fit); window.addEventListener("orientationchange",function(){setTimeout(fit,120)});
+fit();
+})();
+</script>
+</body>
+</html>

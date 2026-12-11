@@ -32,3 +32,40 @@ Without the TikTok SDK, `openAppStore()` is not defined and the CTA only logs a 
 ## Campaign note
 
 Create the campaign as App Promotion → App Install. The store link comes from the app selected in the campaign; the playable does not contain a store URL.
+
+---
+
+# WinBoss "InGame" slot - Google Ads HTML5 playable
+
+Built from the Figma file WB: page `40:2` (LP "InGame - NoDep", Desktop 1920x1080 and Mob 375x728) and page `41:146` (offer variants). Brief: the ad behaves like the LP at https://lp.winboss.ro/casino/bonus/500-rotiri-fara-depunere/, the player gets 3 spins, and the win is 200 ROTIRI FĂRĂ DEPUNERE + 2 MIN. ROTIRI + 25 RON FREEBET, shown in a pop-up.
+
+## Flow
+
+- 5x3 slot, 3 tries. Each spin pays one line and one part of the offer: spin 1 = 200 ROTIRI (middle row of diamonds), spin 2 = 2 MIN. ROTIRI (V of cherries), spin 3 = 25 RON FREEBET (inverted V of crowns). A tracker under the reel fills one slot per spin.
+- After spin 3 the pop-up opens with the full offer and a REVENDICĂ ROTIRILE button that calls `ExitApi.exit()`.
+- Portrait and landscape share one DOM: portrait uses the Mob layout at 2x (750x1456), landscape the Desktop layout (1920x1080). The stage is scaled to fit; the blurred background fills the letterbox.
+
+## Files
+
+- `google-ads/index.html` - the playable, every asset inlined (images as PNG/JPEG data URIs, Montserrat 700/800/900 as subset woff2).
+- `google-ads/winboss-google-playable.zip` - the upload file (`index.html` at the zip root).
+- `google-ads/build/` - `template.html`, `build.py`, `prep_assets.py`, `matte.py` and the prepared `assets/`.
+
+## Rebuild
+
+```sh
+python -I google-ads/build/build.py --variant A </dev/null   # A, B or C = pop-up variant; writes index.html + zip
+python -I google-ads/build/build.py </dev/null               # out/preview.html with all variants: open #pop-A, #pop-B, #pop-C
+```
+
+`prep_assets.py` re-creates `assets/` from Figma renders in `_src/` (gitignored). Use `get_screenshot` with `contentsOnly=true`: the plain Figma export flattens every symbol onto its section's #444 fill. Logo, license and coupon are rebuilt at 2x by `matte.py` (alpha from the 1x transparent render, colour from the 2x flattened export).
+
+## Google Ads requirements met (support.google.com/google-ads/answer/9981650 and /12771973)
+
+- `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
+- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480 (when both are present, orientation wins).
+- One file in the zip, about 1.5 MB (limit 5 MB). No external requests except `exitapi.js`.
+- Fonts are embedded woff2 (an allowed format). SVG elements use explicit end tags. No iframes, no sound.
+- License shown on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
+
+Not verified locally: `exitapi.js` returns 200, but `window.ExitApi` stays undefined outside Google's ad container, so the CTA only logs to the console in a local preview. Run the zip through the HTML5 validator in Google Ads before launch.
