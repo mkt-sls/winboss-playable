@@ -123,15 +123,17 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;tex
 #pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
 .P .card{width:680px}
 .L .card{width:760px}
-.cta{display:block;width:100%;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:12px;background:var(--btngold);
-color:#000;font:900 44px/1 "WB","Montserrat",Arial,sans-serif;text-transform:uppercase;padding:48px 20px;box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.35);animation:pulse 1.1s ease-in-out infinite}
+.cta{display:block;width:78%;margin:0 auto;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:12px;background:var(--btngold);
+color:#000;font:900 34px/1 "WB","Montserrat",Arial,sans-serif;text-transform:uppercase;padding:30px 20px;box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.35);animation:pulse 1.1s ease-in-out infinite}
+/* visual button stays small; invisible padding keeps the tap target >= 44px even at 480x320 */
+.cta{position:relative}.cta::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
 .lic2{display:block;margin:26px auto 0;width:469px;height:21.5px;opacity:.9}
 .gold{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .hdr{font-weight:700;font-size:38px;line-height:1.2;text-transform:uppercase;color:#fff}
 
 /* variant A: LP pop-up (40:4171) + V4 offer text (41:498) */
-.vA{background:#1a1a1a;border-radius:22px;padding:56px 30px 40px}
-.vA .hdr{padding-bottom:22px;border-bottom:1px solid #373737}
+.vA{background:radial-gradient(120% 90% at 50% 0%,#1b1360 0%,#0a0830 55%,#05041a 100%);border:2px solid rgba(247,195,96,.75);border-radius:22px;padding:56px 30px 40px;box-shadow:0 0 60px rgba(247,195,96,.28)}
+.vA .hdr{padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.14)}
 .vA .offer{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;margin:44px 0 30px}
 .vA .offer svg{position:absolute;left:50%;top:50%;width:600px;height:76px;margin:-14px 0 0 -300px}
 .vA .big{position:relative;font-weight:800;font-size:150px;line-height:.82;letter-spacing:-.04em}
