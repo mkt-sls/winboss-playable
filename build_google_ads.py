@@ -114,6 +114,42 @@ QA_START = "  /* ---------- QA only: ?debug=1"
 QA_END = "  $('pop1').addEventListener('click', closePop1);"
 
 
+# Montserrat 700 subset (same file as the InGame playable, google-ads/build/assets/M700.woff2).
+# Ink metrics per 1px of font size, measured in Chrome with canvas measureText on this file (out/calib.py):
+OFFER_FONT = ROOT / "google-ads-doublewheels" / "src" / "M700.woff2"
+CAP = 0.71875 + 0.015625     # ink height of "300", "ROTIRI", "GRATUITE" (ascent + descent incl. O/0 overshoot)
+ASC = 0.71875                # ink ascent above the baseline
+FASC, FDESC = 0.968, 0.251   # font ascent / descent (line box)
+W_R, W_G = 3.421875, 5.16875  # ink width of ROTIRI / GRATUITE
+L_R, L_G = 0.078125, 0.03125  # left side bearing (ink starts this far right of the text origin)
+BIG, BIG_LH, GAP = 76.0, 80.0, 6.0   # "300" size and line-height (unchanged), gap between ROTIRI and GRATUITE
+
+
+def offer_css():
+    """CSS that sizes ROTIRI / GRATUITE from the measured metrics.
+    Equal widths: g = r * W_R / W_G.  Equal height: CAP*r + GAP + CAP*g = CAP*BIG."""
+    font = base64.b64encode(OFFER_FONT.read_bytes()).decode("ascii")
+    h = CAP * BIG
+    r = (h - GAP) / (CAP * (1 + W_R / W_G))
+    g = r * W_R / W_G
+
+    def ink_top(size, lh):   # distance from the top of the line box to the top of the ink
+        return (lh - (FASC + FDESC) * size) / 2 + FASC * size - ASC * size
+
+    f = lambda v: f"{v:.3f}".rstrip("0").rstrip(".") + "px"
+    return (
+        "/* 300 | ROTIRI / GRATUITE (Google Ads): ROTIRI and GRATUITE share one ink width, and the two lines plus the gap\n"
+        f"   are exactly as tall as the ink of 300 ({h:.2f}px). ROTIRI {r:.2f}px, GRATUITE {g:.2f}px, gap {GAP:g}px. */\n"
+        "@font-face{font-family:WBM700;src:url(data:font/woff2;base64," + font + ") format('woff2');font-weight:700;font-display:block}\n"
+        ".row{align-items:flex-start}\n"
+        f".big{{font-family:WBM700;font-weight:700;font-size:{f(BIG)};line-height:{f(BIG_LH)}}}\n"
+        f".col{{position:relative;width:{f(W_R * r)};height:{f(h)};margin-top:{f(ink_top(BIG, BIG_LH))}}}\n"
+        ".col span{position:absolute;font-family:WBM700;font-weight:700}\n"
+        f".c1{{font-size:{f(r)};line-height:{f(r)};left:{f(-L_R * r)};top:{f(-ink_top(r, r))}}}\n"
+        f".c2{{font-size:{f(g)};line-height:{f(g)};left:{f(-L_G * g)};top:{f(CAP * r + GAP - ink_top(g, g))}}}"
+    )
+
+
 def replace_once(s, old, new, what):
     n = s.count(old)
     if n != 1:
@@ -142,9 +178,9 @@ def main():
     if html.count(old_gr) != 2:
         sys.exit(f"build failed: expected 2 occurrences of {old_gr}, found {html.count(old_gr)}")
     html = html.replace(old_gr, '<span class="c2 g">gratuite</span>')
-    # GRATUITE as bold and as large as ROTIRI (TikTok keeps the lighter, smaller GRATIS)
-    html = replace_once(html, ".c2{font-size:32px;line-height:34px;font-weight:500}",
-                        ".c2{font-size:35px;line-height:40px;font-weight:700}", ".c2 rule")
+    # 300 / ROTIRI / GRATUITE block in both pop-ups: embedded Montserrat 700, ROTIRI and GRATUITE same ink width,
+    # ROTIRI + gap + GRATUITE exactly as tall as the ink of "300" (TikTok keeps the old GRATIS)
+    html = replace_once(html, "</style>", offer_css() + "\n</style>", "</style> (offer block)")
 
     a, b = html.find(QA_START), html.find(QA_END)
     if a < 0 or b < 0 or b < a:
