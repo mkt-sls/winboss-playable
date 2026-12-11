@@ -20,6 +20,14 @@ body{position:fixed;inset:0;font-family:"SP",Georgia,serif;color:#fff}
 /* backdrop: same art as the stage, cover + blurred, so letterbox bars never show flat colour */
 #backdrop{position:absolute;inset:-40px;background:var(--bgP) center/cover no-repeat;filter:blur(18px) brightness(.55)}
 .L #backdrop{background-image:var(--bgL)}
+/* portrait, bars above and below: bg_port.jpg's own edge colours (row 0 = rgb 0,22,63; row 1247 = 1,20,60), no blur */
+.P.tb #backdrop{inset:0;filter:none;background:linear-gradient(180deg,#00163f 0 50%,#01143c 50% 100%)}
+/* the art is only flat on its very edge rows: from row 0 its haze differs from that navy by up to 11-26 levels
+   (rows 0-160) and the floor by 30-85 (rows 1160-1180), so a flat bar ended on a visible straight line. The art
+   fades into the bar colour over its top 220px and bottom 120px; logo (z5), title and licence (z6) stay above */
+.P.tb #stage::before,.P.tb #stage::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.P.tb #stage::before{top:0;height:220px;background:linear-gradient(180deg,#00163f 0,rgba(0,22,63,.85) 18%,rgba(0,22,63,.55) 42%,rgba(0,22,63,.25) 68%,rgba(0,22,63,0) 100%)}
+.P.tb #stage::after{bottom:0;height:120px;background:linear-gradient(0deg,#01143c 0,rgba(1,20,60,.85) 18%,rgba(1,20,60,.55) 42%,rgba(1,20,60,.25) 68%,rgba(1,20,60,0) 100%)}
 img{display:block;pointer-events:none;-webkit-user-drag:none}
 .abs{position:absolute}
 #stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bgP) 0 0/100% 100% no-repeat}
@@ -309,9 +317,12 @@ function fit(){
   var sw=lay==="L"?1920:750, sh=lay==="L"?1080:1248;
   kStage=Math.min(w/sw,h/sh);
   stage.style.transform="scale("+kStage+")";
-  /* fade the stage into the blurred backdrop on the letterboxed sides, so there is no hard seam */
+  /* fade the stage into the blurred backdrop on the letterboxed sides, so there is no hard seam.
+     Portrait with bars above and below (phones taller than 375x624): the art's top and bottom rows are a flat
+     navy, so the bars take exactly those colours (.tb) and the stage needs no fade: the background just goes on */
   var bars=w/sw>h/sh?"to right":"to bottom", gap=(w/sw>h/sh?w-sw*kStage:h-sh*kStage)>2;
-  var m=gap?"linear-gradient("+bars+",transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)":"none";
+  var tb=gap&&lay==="P"&&bars==="to bottom"; document.body.className=lay+(tb?" tb":"");
+  var m=gap&&!tb?"linear-gradient("+bars+",transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)":"none";
   stage.style.webkitMaskImage=m; stage.style.maskImage=m;
   placeAll(); if(ball._cup!==undefined)ballUnder(ball._cup);
   sizePop();
