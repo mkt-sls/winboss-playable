@@ -96,7 +96,7 @@ Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080
 - On load the middle cup lifts and shows the 200 ROTIRI ball, then covers it.
 - AMESTECĂ shuffles the cups (7 swaps, one cup passes behind, the other in front).
 - The pill "Alege paharul câștigător!" appears; whichever cup the player taps is lifted and the ball is under it.
-- The pop-up shows AI CÂȘTIGAT 200 ROTIRI FĂRĂ DEPUNERE, a REVENDICĂ BONUSUL button that calls `ExitApi.exit()`, and the licence. No close button.
+- The pop-up shows the offer "Txt V6" from the Offers page (41:146): 200 ROTIRI FĂRĂ DEPUNERE + 2 MIN. ROTIRI & 25 RON FREEBET (earlier: AI CÂȘTIGAT 200 ROTIRI FĂRĂ DEPUNERE, from compose_offer.py + align_offer.py), a REVENDICĂ BONUSUL button that calls `ExitApi.exit()`, and the licence. No close button.
 - Sound: six Mixkit sound effects, inlined as mp3 (about 68 KB): Select click (1109) on AMESTECĂ, Air woosh (1489) per swap, Thin metal plate drop (3158) when the cups stop, Magic sparkle whoosh (2350) on the lift, Gold coin prize (1999) for the win, Casino bling achievement (2067) when the pop-up opens. Licence: Mixkit Sound Effects Free License (mixkit.co/license, "sfxFree"): commercial use, "Online marketing ads" listed, no attribution, not to be redistributed on their own. Mixkit's user terms (mixkit.co/terms) do not mention gambling. The audio context is created on the first tap, so the intro is silent (Google, support.google.com/google-ads/answer/9981650: "Sound should not be enabled before the user interacts with a Playable ad."). A 44px speaker button at the top right mutes and unmutes.
 - Portrait uses the Mobile layout at 2x (750x1248), landscape the Desktop layout (1920x1080); the stage is scaled to fit, the blurred background fills the letterbox and the stage edge fades into it.
 
@@ -112,6 +112,7 @@ Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080
 python -I google-ads-cups/build/compose_offer.py _src/cups/offer500_2x_t.png _src/cups/offer200_2x.png </dev/null
 python -I google-ads-cups/build/align_offer.py _src/cups/offer200_2x.png _src/cups/offer200_2x_aligned.png </dev/null   # 200 spans ROTIRI top to label bottom
 python -I google-ads-cups/build/render_logo_mob.py </dev/null   # mobile logo, its own artwork (157x35 at 1x)
+python -I google-ads-cups/build/render_offer_v6.py </dev/null   # pop-up offer "Txt V6" (Figma 41:498): 200 ROTIRI, FĂRĂ DEPUNERE, + 2 MIN. ROTIRI & 25 RON FREEBET
 python -I google-ads-cups/build/prep_assets.py </dev/null
 python -I google-ads-cups/build/prep_sfx.py </dev/null      # trims and levels the Mixkit wavs from _src/cups/mixkit
 python -I google-ads-cups/build/build.py </dev/null    # writes index.html + zip; #pick or #pop in the URL skip ahead

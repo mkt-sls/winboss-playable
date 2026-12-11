@@ -8,6 +8,7 @@ Sources (Figma file WB, page 46:3434 "AlbaNeagra"):
   ball200_t.png        46:3545 ball with its DM Sans text set to 200, 3x (390x390)
   cup_body_raw.png     46:3619 cup image fill (1024x1024), alpha source for removing the baked shadow
   logo_mob_2x.png      46:3459 mobile logo, rendered by render_logo_mob.py
+  offer_v6_2x.png      41:498 pop-up offer "Txt V6" (Offers page), rendered by render_offer_v6.py
   offer200_2x.png      46:3473 pop-up offer at 2x, "500" redrawn as "200" by compose_offer.py
 Logo, license and Montserrat come from the InGame build (google-ads/build/assets).
 """
@@ -45,7 +46,7 @@ rgb = np.where(ab > 0, cup[..., :3] * (cup[..., 3:4] / 255) / np.maximum(ab, 1) 
 Image.fromarray(np.dstack([rgb.clip(0, 255), ab]).round().astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'cup.png'), 'PNG', optimize=True)
 png('logo_mob_2x.png', 'logo_mob.png')
 png('ball200_t.png', 'ball.png', (260, 260))
-png('offer200_2x_aligned.png', 'offer.png')
+png('offer_v6_2x.png', 'offer.png')  # Txt V6 (41:498), rendered by render_offer_v6.py
 for n in ('logo.png', 'license.png'):
     shutil.copy(os.path.join(ING, n), os.path.join(OUT, n))
 
