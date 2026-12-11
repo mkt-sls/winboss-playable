@@ -1,7 +1,7 @@
 """Inline every asset into one HTML file and zip it for Google Ads (cards / GameCards playable).
 
   python -I google-ads-cards/build/build.py </dev/null
-  -> google-ads-cards/index.html + google-ads-cards/winboss-cards-google-playable.zip
+  -> google-ads-cards/index.html + google-ads-cards/32587 - [Winboss][HTML5][Ads] - Cards.zip
 Preview shortcuts in the URL hash: #win (plays the 4 taps), #pop (pop-up at once).
 """
 import base64, os, re, zipfile
@@ -20,7 +20,7 @@ html = re.sub(r'\{\{(?:img|font|snd):([\w.]+)\}\}', lambda m: uri(m.group(1)), h
 assert '{{' not in html, 'unresolved placeholder'
 out = os.path.join(OUTDIR, 'index.html')
 open(out, 'w', encoding='utf-8', newline='\n').write(html)
-z = os.path.join(OUTDIR, 'winboss-cards-google-playable.zip')
+z = os.path.join(OUTDIR, '32587 - [Winboss][HTML5][Ads] - Cards.zip')
 with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
     zf.write(out, 'index.html')
 print('index.html', os.path.getsize(out), 'zip', os.path.getsize(z))
