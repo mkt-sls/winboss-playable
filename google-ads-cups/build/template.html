@@ -248,15 +248,16 @@ var SYN=(function(){
     win:[1.3,function(x,sr,n){var S=sparkles(8,.15,.9,3000,6500);
       for(var i=0;i<n;i++){var t=i/sr, v=.7*ring(t,[[988,1,.06],[1976,.3,.04]]);
         if(t>=.085)v+=ring(t-.085,COIN,1319); x[i]=v+.25*spark(t,S);}}],
-    fanfare:[2.6,function(x,sr,n){var N=[523.25,659.25,783.99,1046.5], S=sparkles(22,.35,2.2,2800,6500);
-      for(var i=0;i<n;i++){var t=i/sr, v=0;
-        for(var k=0;k<4;k++){var dt=t-k*.11; if(dt<0)continue;
-          var last=k===3, e=Math.min(1,dt/.006)*Math.exp(-dt/(last?.9:.22)),
-              vib=last?1+.004*Math.sin(TAU*5.5*dt)*Math.min(1,dt/.4):1, ph=TAU*N[k]*vib*dt;
-          v+=e*(Math.sin(ph)+.45*Math.sin(2*ph)+.25*Math.sin(3*ph)+.12*Math.sin(4*ph));}
-        if(t>=.33){var d2=t-.33, e2=Math.min(1,d2/.08)*Math.exp(-d2/.8);
-          v+=.35*e2*(Math.sin(TAU*523.25*d2)+Math.sin(TAU*659.25*d2)+Math.sin(TAU*783.99*d2));}
-        x[i]=v+.5*spark(t,S);}}]
+    /* pop-up: a quick rising run of four glass bells (C6 E6 G6 C7), then the C-major chord rings out over a
+       soft low C; pure bell tones, no buzzy harmonics or vibrato */
+    fanfare:[2.2,function(x,sr,n){var RUN=[1046.5,1318.5,1567.98,2093], CH=[1046.5,1318.5,1567.98],
+        B=[[1,1,.35],[2,.2,.18],[3,.07,.09]], BL=[[1,1,.9],[2,.15,.4],[3,.05,.2]], S=sparkles(12,.3,1.6,3200,6000);
+      for(var i=0;i<n;i++){var t=i/sr, v=0, k, dt;
+        for(k=0;k<4;k++){dt=t-k*.075; if(dt>=0)v+=.7*Math.min(1,dt/.003)*ring(dt,B,RUN[k]);}
+        dt=t-.3; if(dt>=0){var a=Math.min(1,dt/.004);
+          for(k=0;k<3;k++)v+=.45*a*ring(dt,BL,CH[k]);
+          v+=.35*Math.min(1,dt/.03)*Math.sin(TAU*523.25*dt)*Math.exp(-dt/.7);}
+        x[i]=v+.2*spark(t,S);}}]
   };
   /* render(name, sampleRate) -> Float32Array, peak 0.9, 15 ms fade-out */
   return function(name,sr){var fx=FX[name], n=Math.ceil(fx[0]*sr), x=new Float32Array(n), pk=0, i;
