@@ -95,6 +95,7 @@ Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080
 
 ```sh
 python -I google-ads-cups/build/compose_offer.py _src/cups/offer500_2x_t.png _src/cups/offer200_2x.png </dev/null
+python -I google-ads-cups/build/align_offer.py _src/cups/offer200_2x.png _src/cups/offer200_2x_aligned.png </dev/null   # 200 spans ROTIRI top to label bottom
 python -I google-ads-cups/build/render_logo_mob.py </dev/null   # mobile logo, its own artwork (157x35 at 1x)
 python -I google-ads-cups/build/prep_assets.py </dev/null
 python -I google-ads-cups/build/prep_sfx.py </dev/null      # trims and levels the Mixkit wavs from _src/cups/mixkit
