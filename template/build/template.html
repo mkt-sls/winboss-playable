@@ -109,7 +109,7 @@ t.setAttribute("role","button"); t.setAttribute("aria-label","Alege");
 t.addEventListener("click",function(){ if(state!=="play")return; unlock(); sfx("tap"); state="won"; later(300,function(){sfx("win")}); later(900,openPop); });
 game.appendChild(t);
 
-/* ---------- sound (ADR-0004): synthesised in code, no audio file and no inlined mp3 in the ad.
+/* ---------- sound (ADR-0004): synthesised in code by default (an inlined mp3 through a snd: placeholder is also allowed).
    The AudioContext is created on the first tap; nothing plays before it. Source of truth for SYN is this
    template (taken from google-ads-cups after commit 1a85bc5, the glass-bell pop-up sound). ---------- */
 /*SYN-START*/

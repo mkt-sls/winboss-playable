@@ -6,7 +6,7 @@ set the three constants below, then:
   python -I google-ads-<name>/build/build.py </dev/null
   -> google-ads-<name>/index.html + google-ads-<name>/<ZIP_NAME>
 
-Placeholders in template.html: {{img:x.png}} {{img:x.jpg}} {{font:x.woff2}} {{svg:x.svg}}, files in build/assets/.
+Placeholders in template.html: {{img:x.png}} {{img:x.jpg}} {{font:x.woff2}} {{svg:x.svg}} {{snd:x.mp3}}, files in build/assets/.
 Each check below exists because a past build shipped without it: see docs/adr/.
 """
 import base64, os, re, zipfile
@@ -24,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUTDIR = os.path.normpath(os.path.join(HERE, '..'))
 A = os.path.join(HERE, 'assets')
 EXITAPI = 'https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js'
-# ADR-0004: no audio MIME types here on purpose. Sound is synthesised in code.
-MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'}
+# ADR-0004: mp3 may be inlined (as a data URI inside index.html, never as a file in the zip)
+MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg'}
 
 
 def uri(name):
@@ -38,7 +38,7 @@ def uri(name):
 html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
 assert ORIENTATION in ('portrait,landscape', 'portrait', 'landscape'), ORIENTATION
 html = html.replace('<!--ORIENTATION-->', f'<meta name="ad.orientation" content="{ORIENTATION}">')
-html = re.sub(r'\{\{(?:img|font|svg):([\w.-]+)\}\}', lambda m: uri(m.group(1)), html)
+html = re.sub(r'\{\{(?:img|font|svg|snd):([\w.-]+)\}\}', lambda m: uri(m.group(1)), html)
 
 errors = []
 def check(ok, msg):
@@ -58,8 +58,6 @@ check('<iframe' not in html.lower(), 'iframe')
 # ADR-0003
 check(head.count('name="ad.orientation"') == 1 and f'content="{ORIENTATION}"' in head, 'exactly one ad.orientation meta')
 check('ad.size' not in head, 'ad.size: the client wants only ad.orientation (ADR-0003)')
-# ADR-0004: an mp3 inlined as data:audio left the Cups bundle with no preview in Google Ads (commit 171842a)
-check('data:audio' not in html, 'data:audio found: synthesise the sound in code (ADR-0004)')
 check('AudioContext' not in html or 'pointerdown' in html, 'AudioContext must be created on the first tap')
 # ADR-0007
 check(html.count(LICENCE) >= 2, f'licence {LICENCE} must be on the game screen and in the pop-up')

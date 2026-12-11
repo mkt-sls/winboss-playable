@@ -35,5 +35,5 @@ https://mkt-sls.github.io/winboss-playable/template/ (`#pop` opens the pop-up). 
 ## What build.py refuses
 
 External URL other than exitapi.js, exitapi.js not in `<head>`, no `ExitApi.exit()`, self-closing tag, iframe,
-missing `ad.orientation` or any `ad.size`, any `data:audio`, licence missing from screen or pop-up, GRATIS, em-dash in visible text,
+missing `ad.orientation` or any `ad.size`, licence missing from screen or pop-up, GRATIS, em-dash in visible text,
 unresolved `{{placeholder}}`, file types other than png/jpg/svg/woff2, zip over 5 MB.
