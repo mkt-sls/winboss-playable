@@ -326,8 +326,9 @@ function openPop(){
 function sizePop(){
   var c=null; Array.prototype.forEach.call(document.querySelectorAll(".card"),function(x){if(x.style.display!=="none")c=x});
   if(!c||!pop.className)return;
-  var h=window.innerHeight, k=kStage, ch=c.offsetHeight*k;
-  var ps=Math.max(1,Math.min(1.35,(h*.94)/ch, (window.innerWidth*.96)/(c.offsetWidth*k)));
+  /* keep the card inside the game frame (#stage), never over the letterbox bands */
+  var k=kStage, land=document.body.className==="L", sw=land?1920:750, sh=land?1080:1456;
+  var ps=Math.max(.5,Math.min(1.35,(sw*.96)/c.offsetWidth,(sh*.94)/c.offsetHeight));
   /* card sizes are in stage units: scale = stage scale x extra pop-up scale */
   pop.style.setProperty("--ps",(ps*k).toFixed(4));
 }
