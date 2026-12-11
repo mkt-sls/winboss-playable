@@ -63,7 +63,7 @@ python -I google-ads-ingame/build/build.py </dev/null               # out/previe
 ## Google Ads requirements met (support.google.com/google-ads/answer/9981650 and /12771973)
 
 - `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
-- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480 (when both are present, orientation wins).
+- `<meta name="ad.orientation" content="portrait,landscape">` only, as the client spec gives for portrait and landscape (no `ad.size`).
 - One file in the zip, about 1.5 MB (limit 5 MB). No external requests except `exitapi.js`.
 - Fonts are embedded woff2 (an allowed format). SVG elements use explicit end tags. No iframes.
 - Sound: five ElevenLabs effects inlined as MP3 data URIs inside `index.html`. The bundle cannot hold audio files, because it may only contain CSS/GIF/HTML/JPEG/JS/PNG/SVG (per /12771973). The audio context is created on the player's first touch and nothing plays before the spin button is tapped, following the note in /9981650 that sound should not start before the user interacts. Until a clip is decoded, or if decoding fails, a WebAudio-synthesised stand-in plays.
@@ -127,7 +127,7 @@ How the assets were made (sources in `_src/cups`, gitignored):
 ## Google Ads requirements
 
 - `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
-- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480.
+- `<meta name="ad.orientation" content="portrait,landscape">` only (no `ad.size`).
 - One file in the zip, about 0.9 MB (limit 5 MB). The only external request is `exitapi.js`.
 - Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
 
@@ -151,7 +151,7 @@ Output:
 What the build changes against the TikTok version:
 
 - Removes the TikTok Playable SDK script and loads Google's ExitApi in `<head>` (`https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js`).
-- Adds `<meta name="ad.orientation" content="portrait,landscape">` and `<meta name="ad.size" content="width=320,height=480">`.
+- Adds `<meta name="ad.orientation" content="portrait,landscape">`.
 - Landscape layout from Figma (WB, page LP DoubleWheels, frame `45:1388` desktop 1920x1080, pop-ups `45:2340` / `45:2373`): when the screen is wider than tall the stage becomes 1920x1080 with the Figma background `45:2303` (`google-ads-doublewheels/src/bg_land.webp`). Counter top left, logo top centre, licence strip bottom centre (same image as the InGame playable), title under the logo, blue wheel centred, red wheel half visible bottom right until the second spin, dog left, crown right, ÎNVÂRTE 489x120. Pop-up card 630x380 at (645,350); the final card (300 + 7 minute) and JOACĂ ACUM are centred together. Each button has an invisible 8px rim so the tap area stays at least 44 px at 667x375. Portrait is unchanged.
 - In landscape the pop-up blurs the layers behind it with `filter: blur` instead of `backdrop-filter`, which mirrored the title into the lower half of the pop-up in Chrome.
 - Pop-up offer block (both pop-ups): 300, ROTIRI and GRATUITE in embedded Montserrat 700 (`google-ads-doublewheels/src/M700.woff2`, the InGame subset). GRATUITE is set smaller so its letters are exactly as wide as ROTIRI, and ROTIRI + 6px + GRATUITE are exactly as tall as 300 (ROTIRI 41.15px, GRATUITE 27.24px, from ink metrics measured in Chrome; sizes are computed in `offer_css()`). Checked on pixels: differences under 0.6px. Final pop-up: DE ROTIRI GRATUITE is bold at 21.35px so it is exactly as wide as 7 MINUTE (46px), 20px below it, both centred on the card.
@@ -159,7 +159,7 @@ What the build changes against the TikTok version:
 - No background music (a generated WebAudio loop was tried in commit 5518bac and removed on 2026-12-11 at the owner's request). Sound is only the wheel tick and the win fanfare from the TikTok build, starting on the first tap and suspended while the ad is hidden. A 44x44 mute button sits in the top-right corner of the viewport (outside the scaled stage) and silences both. Google only.
 - Copy: "300 ROTIRI GRATUITE" instead of "GRATIS" in both popups (Google only; TikTok keeps GRATIS).
 - Rewrites self-closing SVG tags (`<path ... />`) with explicit end tags, in the page and inside the 4 SVG images embedded as data URIs (770 tags); Google rejects inline ending tags. The rewritten images render pixel-identical to the originals.
-- Keeps both `ad.orientation` and `ad.size`: when both are present Google uses `ad.orientation`, and its "missing a primary .HTML file" error looks for an `ad.size` tag (support.google.com/google-ads/answer/12771973).
+- No `ad.size` tag: the client spec for "Portrait and Landscape" is `ad.orientation` alone (`ad.size` 320x480 is listed there only as a portrait-only alternative). Removed on 2026-12-11. If an upload fails with "missing a primary .HTML file", that error is the one Google ties to `ad.size` (support.google.com/google-ads/answer/12771973).
 - Strips the QA-only `?debug=1` and `?overlay=1` blocks (the overlay referenced `_src/` files that are not in the zip).
 - Fails the build if any other external URL appears, a self-closing tag is left, or the zip is over 5 MB.
 

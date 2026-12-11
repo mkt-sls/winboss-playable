@@ -27,7 +27,7 @@ OUT_ZIP = ROOT / "winboss-playable-google-ads.zip"
 
 TIKTOK_SDK = '<script src="https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"></script>\n'
 EXITAPI = '<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>'
-META = '<meta name="ad.orientation" content="portrait,landscape">\n<meta name="ad.size" content="width=320,height=480">'
+META = '<meta name="ad.orientation" content="portrait,landscape">'
 
 # Landscape: when the viewport is wider than tall, body gets class "L" and the stage becomes 1920x1080.
 # Left column: logo, won counter, title (2 lines). Right: the whole #game layer (wheel, dog, crown, spin
