@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="ad.orientation" content="portrait,landscape">
+<meta name="ad.size" content="width=320,height=480">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WinBoss - Întoarce 3 cărți identice</title>
+<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>
+<style>
+@font-face{font-family:"WB";font-weight:900;src:url({{font:M900.woff2}}) format("woff2")}
+:root{--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});
+--btngold:linear-gradient(180deg,#fcf5b8 0%,#d1b684 50.5%,#a38047 100%)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#030022;touch-action:manipulation}
+body{position:fixed;inset:0;color:#fff;font-family:Arial,sans-serif}
+/* backdrop: same art as the stage, cover + blurred, so letterbox bars never show flat colour */
+#backdrop{position:absolute;inset:-40px;background:var(--bgP) center/cover no-repeat;filter:blur(18px) brightness(.55)}
+.L #backdrop{background-image:var(--bgL)}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+#stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bgP) 0 0/100% 100% no-repeat}
+/* portrait = Figma mobile 67:6167 (375x640) at 2x, landscape = Figma desktop 67:6091 (1920x1080), page 63:5976 */
+/* portrait height follows the phone (fit(): 1280 to 1800), so a 390x844 phone gets a 750x1623 stage instead of
+   1280 with empty bands above and below; the art covers it (blurred, so the side crop does not show) */
+.P #stage{width:750px;height:1280px;margin:-640px 0 0 -375px;background-position:center;background-size:cover}
+/* landscape width follows the phone too (fit(): 1920 to 2500), so a 844x390 phone gets a 2337x1080 stage instead
+   of empty bands left and right; positions below are the 1920 defaults, layoutL() sets them for the real width */
+.L #stage{width:1920px;height:1080px;margin:-540px 0 0 -960px;background-image:var(--bgL);background-position:center;background-size:cover}
+
+/* ---------- header: the WinBoss logo of the other ads (GiftBox/Cups/InGame, 598x138 at 2x), set to the height of the
+   Figma logo slot on desktop (79) and centred on it; on mobile 64 at 2x (the slot, 46, made the thin serif logo too small; Cups uses 70); title "Întoarce 3 cărți identice și câștigă" ---------- */
+#logo{z-index:5}
+/* landscape: logo and title larger than Figma (79 / 36px): on a 844x390 phone the stage is x0.36, which left the
+   title at 13 px. Logo 480x111 and title 64/104 (972x182 ink), centred together on the left column (x 575) */
+.L #logo{left:335px;top:357px;width:480px;height:111px}
+.P #logo{left:236.3px;width:277.3px;height:64px}
+/* title PNGs are trimmed to the ink: positions are the Figma text box's ink, measured on the render */
+#tL,#tP{z-index:5}
+.L #tP,.P #tL{display:none}
+.L #tL{left:89px;top:538px;width:972px;height:182px}
+.P #tP{left:106.5px;width:537px;height:148px}
+
+/* ---------- cards: Frame 16 grid, 3x3, 150x200 gap 24 (desktop) / 192.77x257.03 gap 30.84 (mobile at 2x) ---------- */
+#grid{z-index:10}
+.L #grid{left:1122px;top:222px;width:498px;height:648px}
+.card{position:absolute;perspective:900px;cursor:default}
+.L .card{width:150px;height:200px}
+/* tap area: the card plus half the gap, so at 480x320 (stage x0.25) a card still takes a 44px tap */
+.L .card::after{content:"";position:absolute;left:-13px;right:-13px;top:-13px;bottom:-13px}
+.P .card::after{content:"";position:absolute;left:-15px;right:-15px;top:-15px;bottom:-15px}
+/* only .open may change .flip's transform (a keyframe animation on .flip would override the transition and the
+   card would jump open); the idle breathe runs on .card, the win pop on .face */
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.15,.45,1)}
+.card.open .flip{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:7.5%/5.6%;
+box-shadow:0 6px 6px rgba(0,0,0,.25),0 2px 0 #000}
+.P .side{box-shadow:0 3.86px 3.86px rgba(0,0,0,.25),0 1.29px 0 #000}
+.side img{width:100%;height:100%}
+.face{transform:rotateY(180deg)}
+/* invite: while the player may pick, closed cards breathe in turn and catch a gold rim light */
+.play .card:not(.open){cursor:pointer}
+.play .card:not(.open){animation:breathe 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.27s)}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.025)}}
+.play .card:not(.open) .back{animation:rim 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.27s)}
+@keyframes rim{0%,100%{box-shadow:0 6px 6px rgba(0,0,0,.25),0 2px 0 #000}50%{box-shadow:0 6px 6px rgba(0,0,0,.25),0 0 18px rgba(253,215,130,.55)}}
+.card.gold .face{animation:goldin .6s .3s ease-out both}
+@keyframes goldin{from{box-shadow:0 0 0 rgba(254,255,192,0)}to{box-shadow:0 0 26px rgba(254,240,170,.75),0 2px 0 #000}}
+.card.win{animation:winpop .9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes winpop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1.06)}}
+.card.dim{opacity:.45;transition:opacity .4s}
+
+
+/* ---------- licence ---------- */
+#lic{z-index:6}
+.L #lic{left:255px;top:1012px;width:640px;height:29.3px}
+.P #lic{left:115px;width:520px;height:23.8px}
+
+/* ---------- pop-up (Figma 67:6138): dark card, title, line, the offer as in the other ads ("Txt V6"), CTA, licence.
+   Outside #stage so a letterboxed stage never clips its sides ---------- */
+#pop{position:fixed;inset:0;z-index:40;display:none;opacity:0;background:rgba(3,0,34,.45);transition:opacity .35s}
+#pop.show{display:block}
+#pop.vis{opacity:1}
+.card2{position:absolute;left:50%;top:50%;width:676px;padding:30px 43px 32px;text-align:center;border-radius:13.5px;background:#1b1b1b;
+border:1px solid rgba(225,190,118,.55);box-shadow:0 4px 50px rgba(249,238,197,.35);
+transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#pop.vis .card2{transform:translate(-50%,-50%) scale(var(--ps,1))}
+.card2 .pt{width:445px;height:42px;margin:4px auto 0}
+.card2 .ln{height:2px;margin:22px 0 0;background:rgba(255,255,255,.16)}
+.card2 .glow{position:absolute;left:50%;top:60px;width:500px;height:333px;margin-left:-250px;opacity:.5}
+/* offer.png = Figma "Txt V6" (41:498), 1123x389 at 2x, the same image as the cups ad */
+.card2 .offer{position:relative;width:582px;height:201.6px;margin:28px auto 0}
+.btn{display:inline-block;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:14px;background:var(--btngold);
+color:#000;font:900 34px/1 "WB","Montserrat",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;position:relative;
+margin:34px auto 0;padding:30px 56px;white-space:nowrap;box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.35);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+/* visual button stays compact; invisible padding keeps the tap target >= 44px even at 480x320 */
+.btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
+.card2 .lic2{display:block;margin:28px auto 0;width:469px;height:21.5px;opacity:.9}
+/* sound toggle: fixed top-right, 44px target, above the pop-up */
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;width:44px;height:44px;
+padding:0;border-radius:50%;border:1px solid rgba(225,190,118,.7);background:rgba(3,0,34,.55);cursor:pointer;
+display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+#snd svg{width:22px;height:22px;display:block}
+#snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}
+@media (prefers-reduced-motion:reduce){.btn,.play .card,.play .card .back{animation:none!important}.flip{transition-duration:.15s}}
+</style>
+</head>
+<body class="P">
+<div id="backdrop"></div>
+<div id="stage">
+  <img id="logo" class="abs" alt="WinBoss" src="{{img:logo.png}}">
+  <img id="tL" class="abs" alt="Întoarce 3 cărți identice și câștigă" src="{{img:title_land.png}}">
+  <img id="tP" class="abs" alt="Întoarce 3 cărți identice și câștigă" src="{{img:title_port.png}}">
+  <div id="grid" class="abs"></div>
+  <img id="lic" class="abs" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+</div>
+<button id="snd" aria-label="Sunet oprit / pornit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e3b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e3b3"></path><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button>
+<div id="pop">
+  <div class="card2">
+    <img class="pt" alt="Felicitări! Ai câștigat" src="{{img:pop_title.png}}">
+    <div class="ln"></div>
+    <img class="glow" alt="" src="{{img:glow.png}}">
+    <img class="offer" alt="200 rotiri fără depunere + 2 min. rotiri și 25 RON freebet" src="{{img:offer.png}}">
+    <button class="btn cta">Revendică bonusul</button>
+    <img class="lic2" alt="" src="{{img:license.png}}">
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var IMG={back:"{{img:card_back.png}}",gold:"{{img:card_gold.png}}",d100:"{{img:card_100.png}}",d50:"{{img:card_50.png}}",d5:"{{img:card_5.png}}"};
+/* like the LP: whichever card is tapped, the faces come in this order, so the 4th tap makes 3 gold cards.
+   After the win the cards still closed turn over to show what else was on the table (never a 4th gold one). */
+var SEQ=["gold","d100","gold","gold"], REST=["d50","d5","d100","d50","d5"];
+var stage=document.getElementById("stage"), grid=document.getElementById("grid"), pop=document.getElementById("pop");
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lay="P", PH=1280, LW=1920, kStage=1, taps=0, golds=0, state="play", cards=[];
+function later(ms,f){setTimeout(f,RM?Math.min(ms,250):ms)}
+
+Object.keys(IMG).forEach(function(k){var im=new Image(); im.src=IMG[k]; if(im.decode)im.decode().catch(function(){});});
+for(var i=0;i<9;i++){
+  var c=document.createElement("div"); c.className="card"; c.style.setProperty("--i",i);
+  c.setAttribute("role","button"); c.setAttribute("aria-label","Cartea "+(i+1));
+  c.innerHTML='<div class="flip"><div class="side back"><img alt="" src="'+IMG.back+'"></div><div class="side face"><img alt="" src=""></div></div>';
+  (function(c){c.addEventListener("click",function(){tap(c)});})(c);
+  grid.appendChild(c); cards.push(c);
+}
+grid.className="abs play";
+/* portrait: the extra height of a tall phone (e = PH-1280 stage px) is shared out: logo and title grow by up to 20%
+   (e/1700) and come down by 12% of e, the licence goes up by 10% of e, and the cards grow into what is left (grid up
+   to 680 wide, so 35 stage px stay free at each side; Figma card proportions: 3:4, gap 0.16 of a card width) and
+   sit in the middle of that space */
+var GP={top:0,w:640}, GL={w:498};
+function layoutP(){
+  var e=PH-1280, s=1+Math.min(.2,e/1700), tp=40+e*.12, licTop=PH-50-e*.1, a0=tp+253*s+30, a1=licTop-25;
+  var gw=Math.min(680,(a1-a0)*640/832.8), gh=gw*832.8/640;
+  GP.w=gw; GP.top=a0+(a1-a0-gh)/2;
+  var lg=document.getElementById("logo").style, tl=document.getElementById("tP").style;
+  lg.top=tp+"px"; lg.width=277.3*s+"px"; lg.height=64*s+"px"; lg.left=(375-138.65*s)+"px";
+  tl.top=(tp+105*s)+"px"; tl.width=537*s+"px"; tl.height=148*s+"px"; tl.left=(375-268.5*s)+"px";
+  document.getElementById("lic").style.top=licTop+"px";
+  grid.style.left=(375-gw/2)+"px"; grid.style.top=GP.top+"px"; grid.style.width=gw+"px"; grid.style.height=gh+"px";
+}
+/* landscape: the extra width of a wide phone (e = LW-1920) is shared out: the cards grow (grid height 648 + 40% of e,
+   up to 820), logo and title grow up to 15% (e/2000), the gap between them widens by 20% of e, and the whole
+   composition (text column, gap, grid) is centred on the stage; licence under the text column */
+function layoutL(){
+  var e=LW-1920, s=1+Math.min(.15,e/2000), gh=648+Math.min(172,e*.4), gw=gh*498/648, tw=972*s, gap=60+e*.2,
+      m=(LW-(tw+gap+gw))/2, cx=m+tw/2, top0=540-(111+70+182)*s/2;
+  GL.w=gw;
+  var lg=document.getElementById("logo").style, tl=document.getElementById("tL").style, lc=document.getElementById("lic").style;
+  lg.width=480*s+"px"; lg.height=111*s+"px"; lg.left=(cx-240*s)+"px"; lg.top=top0+"px";
+  tl.width=tw+"px"; tl.height=182*s+"px"; tl.left=m+"px"; tl.top=(top0+181*s)+"px";
+  lc.left=(cx-320)+"px"; lc.top="1012px";
+  grid.style.left=(m+tw+gap)+"px"; grid.style.top=((1080-gh)/2+6)+"px"; grid.style.width=gw+"px"; grid.style.height=gh+"px";
+}
+function layout(){
+  var P=lay==="P", w=(P?GP.w:GL.w)/3.32, h=w*4/3, g=w*.16;
+  cards.forEach(function(c,i){c.style.left=((i%3)*(w+g))+"px"; c.style.top=(Math.floor(i/3)*(h+g))+"px";
+    c.style.width=w+"px"; c.style.height=h+"px";});
+}
+function show(c,kind){
+  c.querySelector(".face img").src=IMG[kind]; c.querySelector(".face img").alt=kind==="gold"?"200 rotiri gratuite":kind.slice(1)+" rotiri gratuite";
+  c._kind=kind; c.classList.add("open"); if(kind==="gold")c.classList.add("gold");
+}
+function tap(c){
+  if(state!=="play"||c.classList.contains("open"))return;
+  unlock(); var kind=SEQ[taps++]; show(c,kind); sfx("whoosh",1.3);
+  if(kind==="gold"){
+    golds++; later(260,function(){sfx("win",golds===3?1:.85+golds*.05)});
+    if(golds===3){state="won"; grid.className="abs"; later(700,win);}
+  }else later(260,function(){sfx("knock")});
+}
+function win(){
+  cards.forEach(function(c){if(c._kind==="gold")c.classList.add("win");});
+  var r=0; cards.forEach(function(c){if(!c.classList.contains("open")){var k=REST[r++]; later(120*r,function(){show(c,k); c.classList.add("dim");});}});
+  cards.forEach(function(c){if(c._kind&&c._kind!=="gold")c.classList.add("dim");});
+  later(1900,openPop);
+}
+
+/* sound: synthesised in code, no audio files in the ad. Google Ads showed no preview for the bundle while
+   six mp3 effects were inlined in it as base64. Each effect is computed sample by sample (SYN below) into
+   an AudioBuffer after the AudioContext is created on the first tap (Google: sound must not start before the
+   user interacts), so nothing plays before the first tap. Same code as the cups ad (commit 171842a). */
+/*SYN-START*/
+var SYN=(function(){
+  var TAU=Math.PI*2, seed=11;
+  function rnd(){seed=(seed*16807)%2147483647; return seed/1073741823.5-1;}
+  /* state-variable band-pass filter, for noise swells */
+  function bp(){var lo=0,ba=0; return function(v,fc,sr,q){var f=2*Math.sin(Math.PI*Math.min(fc,sr/6)/sr);
+    lo+=f*ba; var hi=v-lo-q*ba; ba+=f*hi; return ba;};}
+  /* a struck metal or glass partial set: [freq, amp, decay s] */
+  function ring(t,parts,mul){var v=0;for(var i=0;i<parts.length;i++){var p=parts[i];
+    v+=p[1]*Math.sin(TAU*p[0]*(mul||1)*t)*Math.exp(-t/p[2]);}return v;}
+  /* short high blips, the "sparkle" in the lift and the pop-up */
+  function sparkles(count,from,to,lo,hi){var s=[];for(var i=0;i<count;i++)
+    s.push([from+(to-from)*(i+.5*(rnd()+1))/count, lo+(hi-lo)*.5*(rnd()+1), .35+.3*rnd()]);return s;}
+  function spark(t,s){var v=0;for(var i=0;i<s.length;i++){var dt=t-s[i][0];
+    if(dt>=0&&dt<.25)v+=s[i][2]*Math.sin(TAU*s[i][1]*dt)*Math.exp(-dt/.045)*Math.min(1,dt/.002);}return v;}
+  var COIN=[[1,1,.5],[2.01,.35,.25],[3.02,.18,.12],[4.17,.08,.06]];
+  var FX={
+    tap:[.09,function(x,sr,n){for(var i=0;i<n;i++){var t=i/sr;
+      x[i]=Math.exp(-t/.011)*(Math.sin(TAU*1900*t)+.45*Math.sin(TAU*3800*t))+(t<.002?.6*rnd():0);}}],
+    whoosh:[.5,function(x,sr,n){var f=bp();for(var i=0;i<n;i++){var t=i/sr, u=t/.5,
+      e=Math.pow(Math.sin(Math.PI*Math.min(1,u)),2); x[i]=e*f(rnd(),500+1500*Math.sin(Math.PI*u),sr,.9);}}],
+    knock:[.5,function(x,sr,n){var P=[[620,1,.09],[1480,.6,.06],[2650,.45,.04],[3900,.3,.03],[5230,.2,.02]];
+      for(var i=0;i<n;i++){var t=i/sr; x[i]=ring(t,P)+(t<.004?.8*rnd()*(1-t/.004):0);}}],
+    lift:[1.2,function(x,sr,n){var f=bp(), S=sparkles(14,.05,.95,2600,6200);
+      for(var i=0;i<n;i++){var t=i/sr, e=Math.min(1,t/.25)*Math.exp(-Math.max(0,t-.25)/.25);
+        x[i]=.8*e*f(rnd(),600+3400*Math.min(1,t/.6),sr,.7)+.45*spark(t,S);}}],
+    win:[1.3,function(x,sr,n){var S=sparkles(8,.15,.9,3000,6500);
+      for(var i=0;i<n;i++){var t=i/sr, v=.7*ring(t,[[988,1,.06],[1976,.3,.04]]);
+        if(t>=.085)v+=ring(t-.085,COIN,1319); x[i]=v+.25*spark(t,S);}}],
+    fanfare:[2.2,function(x,sr,n){var A=[783.99,1046.5,1318.51,1567.98,2093], C=[523.25,659.25,783.99,1046.5],
+        S=sparkles(14,.45,1.7,3800,7500);
+      for(var i=0;i<n;i++){var t=i/sr, v=0;
+        for(var k=0;k<A.length;k++){var dt=t-k*.075; if(dt<0)continue; var f=A[k], at=Math.min(1,dt/.003);
+          v+=at*(Math.sin(TAU*f*dt)*Math.exp(-dt/.6)+.3*Math.sin(TAU*2.76*f*dt)*Math.exp(-dt/.12)+.12*Math.sin(TAU*5.4*f*dt)*Math.exp(-dt/.05))*(k===A.length-1?1.15:.8);}
+        if(t>=.36){var d=t-.36, e=Math.min(1,d/.15)*Math.exp(-d/.75);
+          for(var j=0;j<C.length;j++)v+=.22*e*(Math.sin(TAU*C[j]*d)+Math.sin(TAU*C[j]*1.004*d+1));}
+        x[i]=v+.22*spark(t,S);}}]
+  };
+  /* render(name, sampleRate) -> Float32Array, peak 0.9, 15 ms fade-out */
+  return function(name,sr){var fx=FX[name], n=Math.ceil(fx[0]*sr), x=new Float32Array(n), pk=0, i;
+    fx[1](x,sr,n); var fo=Math.round(.015*sr);
+    for(i=0;i<fo;i++)x[n-1-i]*=i/fo;
+    for(i=0;i<n;i++)pk=Math.max(pk,Math.abs(x[i])); if(pk>0)for(i=0;i<n;i++)x[i]*=.9/pk;
+    return x;};
+})();
+/*SYN-END*/
+var VOL={tap:.55,whoosh:.4,knock:.6,lift:.6,win:.75,fanfare:.6};
+var BUF={}, AC=null, master=null, muted=false;
+function build(name){
+  if(BUF[name]||!AC)return BUF[name];
+  try{var x=SYN(name,AC.sampleRate), b=AC.createBuffer(1,x.length,AC.sampleRate);
+    b.getChannelData(0).set(x); BUF[name]=b;}catch(e){}
+  return BUF[name];
+}
+function unlock(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);}catch(e){AC=null;return;}
+  /* the tap sound now, the rest one per frame so the first tap does not stutter */
+  build("tap"); var rest=["whoosh","knock","win","fanfare"];
+  (function next(){if(rest.length){build(rest.shift()); setTimeout(next,16);}})();
+}
+function sfx(name,rate){
+  if(!AC||muted||!build(name))return;
+  try{
+    var s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[name];
+    if(rate)s.playbackRate.value=rate; g.gain.value=VOL[name];
+    s.connect(g); g.connect(master); s.start(AC.currentTime+.005);
+  }catch(e){}
+}
+var sndBtn=document.getElementById("snd");
+sndBtn.addEventListener("click",function(e){
+  e.stopPropagation(); unlock(); muted=!muted;
+  if(master)master.gain.setTargetAtTime(muted?0:1,AC.currentTime,.02);
+  sndBtn.className=muted?"off":""; sndBtn.setAttribute("aria-pressed",muted?"true":"false");
+});
+document.addEventListener("pointerdown",unlock,true);
+document.addEventListener("visibilitychange",function(){if(AC){document.hidden?AC.suspend():AC.resume();}});
+
+function openPop(){sfx("fanfare"); pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";}
+/* card is in stage units: scale = stage scale x extra (<=1.35), kept inside the game frame */
+function sizePop(){
+  if(!pop.className)return;
+  var c=pop.firstElementChild, sw=lay==="L"?LW:750, sh=lay==="L"?1080:PH;
+  var ps=Math.max(.5,Math.min(1.35,(sw*.96)/c.offsetWidth,(sh*.94)/c.offsetHeight));
+  pop.style.setProperty("--ps",(ps*kStage).toFixed(4));
+  var bl="blur("+(8*kStage*(lay==="L"?1:2)).toFixed(2)+"px)";
+  pop.style.webkitBackdropFilter=bl; pop.style.backdropFilter=bl;
+}
+function exit(){
+  try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
+  console.log("[WB] ExitApi not available (local preview)");
+}
+pop.querySelector(".cta").addEventListener("click",function(){sfx("tap"); exit();});
+
+/* fit: stage is contained in the viewport; orientation picks the layout */
+function fit(){
+  var w=window.innerWidth||document.documentElement.clientWidth, h=window.innerHeight||document.documentElement.clientHeight;
+  lay=w>h?"L":"P"; document.body.className=lay;
+  PH=Math.max(1280,Math.min(1800,Math.round(750*h/w)));
+  LW=Math.max(1920,Math.min(2500,Math.round(1080*w/h)));
+  stage.style.height=lay==="P"?PH+"px":""; stage.style.marginTop=lay==="P"?(-PH/2)+"px":"";
+  stage.style.width=lay==="L"?LW+"px":""; stage.style.marginLeft=lay==="L"?(-LW/2)+"px":"";
+  var sw=lay==="L"?LW:750, sh=lay==="L"?1080:PH;
+  kStage=Math.min(w/sw,h/sh);
+  stage.style.transform="scale("+kStage+")";
+  /* fade the stage into the blurred backdrop on the letterboxed sides, so there is no hard seam */
+  var side=w/sw>h/sh, gap=(side?w-sw*kStage:h-sh*kStage)>2;
+  var m=gap?"linear-gradient("+(side?"to right":"to bottom")+",transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)":"none";
+  stage.style.webkitMaskImage=m; stage.style.maskImage=m;
+  if(lay==="P")layoutP(); else layoutL(); layout(); sizePop();
+}
+window.addEventListener("resize",fit); window.addEventListener("orientationchange",function(){setTimeout(fit,120)});
+fit();
+/* preview only: #pop opens the pop-up at once, #win plays the win */
+if(/pop/.test(location.hash)){state="won"; grid.className="abs"; openPop();}
+else if(/win/.test(location.hash)){[0,4,8,2].forEach(function(i){tap(cards[i])});}
+})();
+</script>
+</body>
+</html>

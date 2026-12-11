@@ -211,3 +211,46 @@ Google requirements (support.google.com/google-ads/answer/9981650): zip at most 
 HTML5/Playable ads cannot serve in App campaigns for pre-registration or for engagement; use an App campaign for installs.
 
 Check before launch: Google Ads policy restricts gambling ads (certification per target country, here Romania). Not verified against the policy page when this build was made.
+
+---
+
+# WinBoss "GameCards" - Google Ads HTML5 playable
+
+Built from the Figma file WB, page `63:5976` "19439 - [Winboss][LP] - GameCards" (desktop `67:6091` 1920x1080, mobile `67:6167` 375x640, card symbols `67:5981`, pop-up `67:6138`).
+
+## Flow
+
+- 9 face-down cards in a 3x3 grid, "Întoarce 3 cărți identice și câștigă". The closed cards breathe in turn while the player may pick.
+- Whichever card is tapped, the faces come in a fixed order: gold, 100, gold, gold. The gold card says 200 ROTIRI GRATUITE (Figma: 500 ROTIRI GRATIS); the dark ones 100 / 50 / 5 ROTIRI GRATUITE.
+- On the 3rd gold card the three gold cards grow, the 5 cards still closed turn over dimmed (50, 5, 100, 50, 5, never a 4th gold), and the pop-up opens after 1.9 s.
+- Pop-up: "Felicitări! Ai câștigat", the offer "Txt V6" (the same `offer.png` as the cups ad: 200 ROTIRI FĂRĂ DEPUNERE + 2 MIN. ROTIRI & 25 RON FREEBET), REVENDICĂ BONUSUL calling `ExitApi.exit()`, and the licence. The Figma email form and Google sign-in are left out: an ad can only exit.
+- Logo: the WinBoss logo of the other ads (serif WIN◇BOSS with the silver diamond, `google-ads-giftbox/build/assets/logo.png`), not the bold `01a_logo` of this Figma page (owner, 2026-12-11). Mobile 277x64 at 2x.
+- Landscape header larger than Figma (owner, 2026-12-11): Figma's 360x79 logo and 36px title shrink to about 28 px and 13 px on a 844x390 phone (stage x0.36). Logo 480x111 and title 64/104 (972x182), centred on x 575, so on that phone the title is about 23 px.
+- Sound: synthesised in code with the cups `SYN` functions (flip, wrong card, gold card, pop-up), no audio file in the ad. The pop-up sound is its own: a bell arpeggio G5 C6 E6 G6 C7 then a soft C major chord (the cups fanfare sounded strange to the owner): Google Ads showed no preview for the cups bundle while it held mp3s (commit 171842a). Built on the first tap; 44 px mute button top right.
+- Card flip: `.flip` turns with a 0.6 s transition. Its transform must never also be driven by a keyframe animation: the idle breathe first ran on `.flip`, and when a tap removed it and set `rotateY(180deg)` in the same step Chrome jumped straight to the open card (measured 33 ms after the tap). The breathe now runs on `.card`, the win pop too.
+- Portrait is the mobile frame at 2x, 750 wide; its height follows the phone (750 x screen ratio, 1280 to 1800), so a 390x844 phone gets a 750x1623 stage instead of empty bands above and below (owner, 2026-12-11). `layoutP()` shares the extra height out: logo and title grow up to 20%, the cards grow up to a 680-wide grid (109x145 px cards on 390x844, were about 100x134) and sit midway between title and licence. Landscape is the desktop frame, 1080 high; its width follows the phone too (1920 to 2500), so a 844x390 phone gets 2337x1080 instead of empty bands at the sides. `layoutL()` grows the cards (grid height up to 820: 70x93 px cards on 844x390, were about 54x72), logo and title up to 15%, and centres text column, gap and grid on the stage. The stage is scaled to fit and fades into a blurred copy of the background.
+
+## Files
+
+- `google-ads-cards/index.html` - the playable, every asset inlined (about 0.78 MB).
+- `google-ads-cards/winboss-cards-google-playable.zip` - the upload file (`index.html` at the zip root, about 0.57 MB).
+- `google-ads-cards/build/` - `template.html`, `build.py`, `prep_assets.py` and the prepared `assets/`.
+
+## Rebuild
+
+```sh
+python -I google-ads-cards/build/prep_assets.py </dev/null   # renders bg, cards, titles from _src/cards with Chrome; logo from GiftBox
+python -I google-ads-cards/build/build.py </dev/null         # writes index.html + zip; #win or #pop in the URL skip ahead
+```
+
+`_src/cards` (gitignored) holds the Figma downloads: `bg1.png`, `bg2.png`, `cardback.jpg`, `diamond_big.svg`, `orn_gold.svg`, `orn_dark.svg`, `glow.png`. The card text is Gotham Pro Black, a local font that is not embedded, so cards and titles are images; Gotham Pro has no Ă, Ș or Ț, which fall back to Gotham Bold/Black. GRATUITE is sized to the width of ROTIRI above it (18.94 px on a 150 px card).
+
+## Google Ads requirements
+
+- `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
+- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480.
+- One file in the zip; the only external request is `exitapi.js`; no self-closing tags.
+- Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
+- Tap targets at 480x320: each card takes 44 px (card 37.5 px plus half the gap), the sound button 44x44.
+
+Not verified locally: `window.ExitApi` stays undefined outside Google's ad container, so in a local preview the CTA only logs to the console. Run the zip through the HTML5 validator in Google Ads before launch.
