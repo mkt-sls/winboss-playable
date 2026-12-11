@@ -8,3 +8,4 @@ desktop.ini
 out/
 # Local secrets written by `elevenlabs onboard`
 /.env
+template/*.zip

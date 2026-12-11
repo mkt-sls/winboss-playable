@@ -1,3 +1,18 @@
+# WinBoss playable ads
+
+| Playable | Folder | Preview (GitHub Pages, main) |
+|---|---|---|
+| DoubleWheels, TikTok | `index.html` (root) | https://mkt-sls.github.io/winboss-playable/ |
+| DoubleWheels, Google Ads | `google-ads-doublewheels/` | https://mkt-sls.github.io/winboss-playable/google-ads-doublewheels/ |
+| InGame slot | `google-ads-ingame/` | https://mkt-sls.github.io/winboss-playable/google-ads-ingame/ |
+| AlbaNeagra cups | `google-ads-cups/` | https://mkt-sls.github.io/winboss-playable/google-ads-cups/ |
+| GiftBox (LP Cadou) | `google-ads-giftbox/` | https://mkt-sls.github.io/winboss-playable/google-ads-giftbox/ |
+| Template for the next one | `template/` | https://mkt-sls.github.io/winboss-playable/template/ |
+
+Decisions and past mistakes: [`docs/adr/`](docs/adr/README.md). New playable: [`template/README.md`](template/README.md).
+
+---
+
 # WinBoss "DoubleWheels" — TikTok Playable Ad
 
 A single-file HTML5 playable ad for TikTok. The player spins a blue wheel (lands on 300 ROTIRI), closes the win popup, then spins a red wheel (lands on 7 MIN. FS). The final popup shows "300 ROTIRI GRATIS + 7 MINUTE" and a pulsing JOACĂ ACUM call to action.
@@ -189,7 +204,7 @@ python build_google_ads.py </dev/null
 Output:
 
 - `google-ads-doublewheels/index.html` — the Google Ads playable (`google-ads-ingame/` is the InGame slot playable).
-- `winboss-playable-google-ads.zip` — the upload file (`index.html` at the zip root, no `config.json`).
+- `google-ads-doublewheels/32583 - [Winboss][HTML5][Ads] - 2 Wheels.zip` — the upload file, named by the build (ADR-0009) (`index.html` at the zip root, no `config.json`).
 
 What the build changes against the TikTok version:
 

@@ -9,7 +9,7 @@ Changes against the TikTok build:
 - QA-only blocks (?debug=1 TikTok safe zone, ?overlay=1 Figma ghost from _src/) stripped.
 - No config.json (TikTok only).
 
-Output: google-ads-doublewheels/index.html and winboss-playable-google-ads.zip (index.html at the zip root).
+Output: google-ads-doublewheels/index.html and google-ads-doublewheels/32583 - [Winboss][HTML5][Ads] - 2 Wheels.zip (index.html at the zip root).
 Run: python build_google_ads.py </dev/null
 """
 import base64
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "index.html"
 OUT_DIR = ROOT / "google-ads-doublewheels"   # google-ads-ingame/ holds the InGame slot playable
 OUT_HTML = OUT_DIR / "index.html"
-OUT_ZIP = ROOT / "winboss-playable-google-ads.zip"
+OUT_ZIP = ROOT / "google-ads-doublewheels" / "32583 - [Winboss][HTML5][Ads] - 2 Wheels.zip"
 
 TIKTOK_SDK = '<script src="https://sf16-muse-va.ibytedtos.com/obj/union-fe-nc-i18n/playable/sdk/playable-sdk.js"></script>\n'
 EXITAPI = '<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>'
