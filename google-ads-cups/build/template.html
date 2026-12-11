@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="ad.orientation" content="portrait,landscape">
+<meta name="ad.size" content="width=320,height=480">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WinBoss - Alege un pahar</title>
+<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>
+<style>
+@font-face{font-family:"SP";font-weight:600;src:url({{font:S600.woff2}}) format("woff2")}
+@font-face{font-family:"SP";font-weight:800;src:url({{font:S800.woff2}}) format("woff2")}
+@font-face{font-family:"WB";font-weight:900;src:url({{font:M900.woff2}}) format("woff2")}
+:root{--bgP:url({{img:bg_port.jpg}});--bgL:url({{img:bg_land.jpg}});
+--title:linear-gradient(180deg,#f3e3b3 0%,#e5c886 100%);
+--btngold:linear-gradient(180deg,#fcf5b8 0%,#d1b684 50.5%,#a38047 100%)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#020c26;touch-action:manipulation}
+body{position:fixed;inset:0;font-family:"SP",Georgia,serif;color:#fff}
+/* backdrop: same art as the stage, cover + blurred, so letterbox bars never show flat colour */
+#backdrop{position:absolute;inset:-40px;background:var(--bgP) center/cover no-repeat;filter:blur(18px) brightness(.55)}
+.L #backdrop{background-image:var(--bgL)}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+#stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bgP) 0 0/100% 100% no-repeat}
+/* portrait = Figma "моб" 375x624 at 2x, landscape = Figma "desktop" 1920x1080 (page 46:3434) */
+.P #stage{width:750px;height:1248px;margin:-624px 0 0 -375px}
+.L #stage{width:1920px;height:1080px;margin:-540px 0 0 -960px;background-image:var(--bgL)}
+
+/* ---------- header ---------- */
+#logo{z-index:5}
+.L #logo{left:807px;top:73px;width:305px;height:71px}
+.P #logo,.L #logoM{display:none}
+.P #logoM{z-index:5;left:219px;top:70px;width:314px;height:70px}
+#title{z-index:5;font-weight:800;text-transform:uppercase;text-align:center;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.L #title{left:101px;top:450px;width:883px;font-size:71.93px;line-height:89.92px}
+.P #title{left:34px;top:224px;width:684px;font-size:57.63px;line-height:72.04px}
+#title span{display:block}
+
+/* ---------- cups (Figma 46:3617, 432x431; mobile 170.4x170 = x0.789 at 2x) ---------- */
+.cup{position:absolute;left:0;top:0;will-change:transform}
+.L .cup{width:432px;height:431px}
+.P .cup{width:341px;height:340px}
+.cup img{width:100%;height:100%;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.3,1.25,.5,1)}
+/* lifted pose = "1500" state of the bg symbol (46:3527): the 432 cup's 573x573 rotated box sits at
+   1165,274 while the resting cup is at 1162,409 -> centre moves +74,-64 and the cup turns ~25deg */
+.L .cup.up img{transform:translate(74px,-64px) rotate(25deg)}
+.P .cup.up img{transform:translate(58px,-50px) rotate(25deg)}
+.cup.down img{transition:transform .42s cubic-bezier(.55,0,.75,.4)}
+.pick .cup{cursor:pointer}
+.pick .cup img{animation:bob 1.6s ease-in-out infinite}
+.pick .cup:nth-child(2) img{animation-delay:-.53s}.pick .cup:nth-child(3) img{animation-delay:-1.06s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+/* "chadow under cup": a black blurred ellipse with blend mode saturation, so it greys the platform under the cup
+   instead of blackening it. Kept outside .cup (a transformed element isolates blending). */
+.shd{position:absolute;left:0;top:0;border-radius:50%;background:#000;mix-blend-mode:saturation;pointer-events:none;transition:opacity .3s}
+.L .shd{width:266px;height:110px;filter:blur(5px)}
+.P .shd{width:210px;height:87px;filter:blur(3.94px)}
+.shd.off{opacity:0}
+#ball{opacity:0;transform:scale(.6);transition:opacity .2s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+.L #ball{width:130px;height:130px}
+.P #ball{width:103px;height:103px}
+#ball.show{opacity:1;transform:scale(1)}
+#ball.win{filter:drop-shadow(0 0 22px rgba(255,236,170,.9))}
+
+/* ---------- button + hint pill ---------- */
+#shade{z-index:92;pointer-events:none;border-radius:50%;background:#01153d}
+.P #shade{left:-108px;top:824px;width:941.3px;height:180px;filter:blur(49.18px)}
+.L #shade{display:none}
+.btn{display:block;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:14px;background:var(--btngold);
+color:#000;font:900 40px/1 "WB","Montserrat",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;
+box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.35);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#mix{z-index:95;opacity:0;pointer-events:none;transition:opacity .3s}
+#mix.on{opacity:1;pointer-events:auto}
+.L #mix{left:1179px;top:911px;width:460px;height:96px}
+.P #mix{left:135px;top:861px;width:480px;height:104px;font-size:44px}
+/* tap target >= 44 css px even at 480x320 (stage x0.25): invisible padding around the button */
+#mix::after{content:"";position:absolute;left:-30px;right:-30px;top:-44px;bottom:-44px}
+#pill{z-index:96;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none;
+display:flex;align-items:center;justify-content:center;font-weight:600;white-space:nowrap;
+background:rgba(0,0,0,.05);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12)}
+#pill.on{opacity:1;transform:none}
+.L #pill{left:1108px;top:927px;width:602px;height:64px;border-radius:30px;font-size:44px;line-height:44px}
+.P #pill{left:12px;top:874px;width:726px;height:78px;border-radius:36px;font-size:52px;line-height:53px}
+
+/* ---------- licence ---------- */
+#lic{z-index:6}
+.L #lic{left:222px;top:1012px;width:640px;height:29.3px}
+.P #lic{left:115px;top:1176px;width:520px;height:23.8px}
+
+/* ---------- pop-up (Figma 46:3470): outside #stage so a letterboxed stage never clips its sides ---------- */
+#pop{position:fixed;inset:0;z-index:40;display:none;opacity:0;background:rgba(0,21,55,.2);transition:opacity .35s}
+#pop.show{display:block}
+#pop.vis{opacity:1}
+.card{position:absolute;left:50%;top:50%;width:630px;padding:59px 24px 34px;text-align:center;border-radius:15px;
+background:rgba(0,33,64,.8);border:1px solid #e1be76;box-shadow:0 4px 50px #f9eec5;
+transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
+.card .offer{width:579px;height:227px;margin:0 auto}
+.card .btn{display:inline-block;margin:36px auto 0;padding:30px 56px;font-size:34px;white-space:nowrap;position:relative}
+/* visual button stays compact; invisible padding keeps the tap target >= 44px even at 480x320 */
+.card .btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
+.card .lic2{display:block;margin:28px auto 0;width:469px;height:21.5px;opacity:.9}
+/* sound toggle: fixed top-right, 44px target, above the pop-up */
+#snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;width:44px;height:44px;
+padding:0;border-radius:50%;border:1px solid rgba(225,190,118,.7);background:rgba(0,21,55,.55);cursor:pointer;
+display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+#snd svg{width:22px;height:22px;display:block}
+#snd .x{display:none}#snd.off .x{display:inline}#snd.off .w{display:none}
+@media (prefers-reduced-motion:reduce){.btn,.pick .cup img{animation:none}}
+</style>
+</head>
+<body class="P">
+<div id="backdrop"></div>
+<div id="stage">
+  <img id="logo" class="abs" alt="WinBoss" src="{{img:logo.png}}">
+  <img id="logoM" class="abs" alt="WinBoss" src="{{img:logo_mob.png}}">
+  <div id="title" class="abs"><span>Alege un pahar și</span><span>vezi ce ai câștigat</span></div>
+  <div id="shade" class="abs"></div>
+  <img id="ball" class="abs" alt="200 rotiri" src="{{img:ball.png}}">
+  <div class="shd"></div><div class="shd"></div><div class="shd"></div>
+  <div id="cups">
+    <div class="cup" role="button" aria-label="Paharul 1"><img alt="" src="{{img:cup.png}}"></div>
+    <div class="cup" role="button" aria-label="Paharul 2"><img alt="" src="{{img:cup.png}}"></div>
+    <div class="cup" role="button" aria-label="Paharul 3"><img alt="" src="{{img:cup.png}}"></div>
+  </div>
+  <div id="pill" class="abs">Alege paharul câștigător!</div>
+  <button id="mix" class="abs btn">Amestecă</button>
+  <img id="lic" class="abs" alt="L1213823W001269 18+ Joacă responsabil" src="{{img:license.png}}">
+</div>
+<button id="snd" aria-label="Sunet oprit / pornit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e3b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e3b3"></path><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button>
+<div id="pop">
+  <div class="card">
+    <img class="offer" alt="Ai câștigat 200 rotiri fără depunere" src="{{img:offer.png}}">
+    <button class="btn cta">Revendică bonusul</button>
+    <img class="lic2" alt="" src="{{img:license.png}}">
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+/* stage-unit geometry per layout. slots = cup top-left in the Figma frames (46:3505 / 46:3562 x2);
+   ball = offset of the 130px ball from its cup's top-left, from the "1500" state (46:3527) */
+var GEO={
+  L:{slots:[[871,491],[1162,409],[1446,491]],ball:[165,301],arc:120,shd:[85,297]},
+  P:{slots:[[14,528],[202,452],[386,534]],ball:[130,237],arc:95,shd:[67,234]}
+};
+var stage=document.getElementById("stage"), cupsEl=document.getElementById("cups");
+var cups=Array.prototype.slice.call(document.querySelectorAll(".cup"));
+var ball=document.getElementById("ball"), mix=document.getElementById("mix"), pill=document.getElementById("pill");
+var pop=document.getElementById("pop");
+var shd=Array.prototype.slice.call(document.querySelectorAll(".shd"));
+var slotOf=[0,1,2];           /* slotOf[cup] = slot index */
+var state="intro", kStage=1, lay="P";
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function z(y){return 10+Math.round(y/10)}
+function move(i,x,y,zi){
+  var o=GEO[lay].shd;
+  cups[i].style.transform="translate("+x+"px,"+y+"px)"; cups[i].style.zIndex=zi;
+  shd[i].style.left=(x+o[0])+"px"; shd[i].style.top=(y+o[1])+"px"; shd[i].style.zIndex=zi-2;
+}
+function place(i,x,y){move(i,x,y,z(y))}
+function placeAll(){
+  var g=GEO[lay];
+  cups.forEach(function(c,i){var s=g.slots[slotOf[i]]; place(i,s[0],s[1]);});
+}
+function ballUnder(i){
+  var g=GEO[lay], s=g.slots[slotOf[i]];
+  ball.style.left=(s[0]+g.ball[0])+"px"; ball.style.top=(s[1]+g.ball[1])+"px"; ball.style.zIndex=z(s[1])-1;
+  ball._cup=i;
+}
+function lift(i){cups[i].classList.remove("down"); cups[i].classList.add("up"); shd[i].classList.add("off");}
+function lower(i){cups[i].classList.remove("up"); cups[i].classList.add("down"); shd[i].classList.remove("off");}
+function later(ms,f){setTimeout(f,RM?Math.min(ms,250):ms)}
+
+/* 1. show the ball under the middle cup, then cover it */
+function intro(){
+  ballUnder(1); ball.className="abs show";
+  later(450,function(){lift(1);});
+  later(2100,function(){lower(1);});
+  later(2600,function(){ball.className="abs"; state="ready"; mix.className="abs btn on";});
+}
+
+/* sound: Web Audio, synthesised at runtime, so the zip holds no audio files. The context is created on the
+   first tap (Google: sound must not start before the user interacts), so the intro is always silent. */
+var AC=null, master=null, muted=false;
+function unlock(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+  try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:.55; master.connect(AC.destination);}catch(e){AC=null;}
+}
+function env(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
+function tone(f,t,a,d,peak,type,f2){
+  var o=AC.createOscillator(), g=AC.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d); env(g,t,a,peak,d); o.connect(g); g.connect(master); o.start(t); o.stop(t+a+d+.05);
+}
+var NB=null;
+function noise(t,d,peak,f0,f1,q){
+  if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var c=NB.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
+  var n=AC.createBufferSource(), bp=AC.createBiquadFilter(), g=AC.createGain(); n.buffer=NB;
+  bp.type="bandpass"; bp.Q.value=q||1.2; bp.frequency.setValueAtTime(f0,t); bp.frequency.exponentialRampToValueAtTime(f1,t+d);
+  env(g,t,d*.4,peak,d*.6); n.connect(bp); bp.connect(g); g.connect(master); n.start(t); n.stop(t+d+.05);
+}
+var SFX={
+  tap:function(t){tone(880,t,.004,.07,.25,"triangle",660);},
+  whoosh:function(t,d){noise(t,d,.5,500,2600,.9);},
+  knock:function(t){tone(150,t,.003,.12,.55,"sine",70);noise(t,.06,.25,1800,900,2);},
+  lift:function(t){noise(t,.35,.3,400,1400,1);tone(330,t,.02,.3,.12,"triangle",520);},
+  win:function(t){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,t+i*.09,.01,.5,.28,"triangle");tone(f*2,t+i*.09,.01,.25,.06,"sine");});},
+  fanfare:function(t){[392,523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){tone(f,t+i*.06,.01,.7,.2,"triangle");});noise(t+.3,.9,.12,3000,8000,.7);}
+};
+function sfx(name,arg){
+  if(!AC||muted)return;
+  try{SFX[name](AC.currentTime+.01,arg);}catch(e){}
+}
+var sndBtn=document.getElementById("snd");
+sndBtn.addEventListener("click",function(e){
+  e.stopPropagation(); unlock(); muted=!muted;
+  if(master)master.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.02);
+  sndBtn.className=muted?"off":""; sndBtn.setAttribute("aria-pressed",muted?"true":"false");
+});
+document.addEventListener("pointerdown",unlock,true);
+
+/* 2. AMESTECĂ: swap pairs of cups along arcs (one passes behind, one in front) */
+var SWAPS=[[0,1],[1,2],[0,2],[0,1],[1,2],[0,2],[0,1]];
+function shuffle(){
+  if(state!=="ready")return; state="mix"; mix.className="abs btn"; unlock(); sfx("tap");
+  var n=0;
+  (function next(){
+    if(n>=SWAPS.length){state="pick"; cupsEl.className="pick"; pill.className="abs on"; sfx("knock"); return;}
+    var p=SWAPS[n], dur=RM?120:Math.max(260,430-n*28); n++;
+    var a=slotOf.indexOf(p[0]), b=slotOf.indexOf(p[1]);
+    sfx("whoosh",dur/1000); swap(a,b,dur,next);
+  })();
+}
+function swap(a,b,dur,done){
+  var g=GEO[lay], sa=g.slots[slotOf[a]], sb=g.slots[slotOf[b]], t0=null;
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+  function frame(ts){
+    if(t0===null)t0=ts;
+    var t=Math.min(1,(ts-t0)/dur), e=ease(t), arc=Math.sin(Math.PI*t)*g.arc;
+    /* a travels behind (up), b travels in front (down) */
+    var ax=sa[0]+(sb[0]-sa[0])*e, ay=sa[1]+(sb[1]-sa[1])*e-arc*.55;
+    var bx=sb[0]+(sa[0]-sb[0])*e, by=sb[1]+(sa[1]-sb[1])*e+arc*.25;
+    move(a,ax,ay,20); move(b,bx,by,90);
+    if(t<1)requestAnimationFrame(frame);
+    else{var s=slotOf[a]; slotOf[a]=slotOf[b]; slotOf[b]=s; placeAll(); done();}
+  }
+  requestAnimationFrame(frame);
+}
+
+/* 3. any cup wins: lift it, the 200 ROTIRI ball is under it, then the pop-up */
+function pick(i){
+  if(state!=="pick")return; state="won";
+  cupsEl.className=""; pill.className="abs";
+  ballUnder(i); ball.className="abs show win"; lift(i); unlock(); sfx("lift"); later(350,function(){sfx("win")});
+  later(2300,openPop);
+}
+cups.forEach(function(c,i){c.addEventListener("click",function(){pick(i)});});
+mix.addEventListener("click",shuffle);
+
+function openPop(){sfx("fanfare"); pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";}
+/* card is in stage units: scale = stage scale x extra (<=1.35), kept inside the game frame */
+function sizePop(){
+  if(!pop.className)return;
+  var c=pop.firstElementChild, sw=lay==="L"?1920:750, sh=lay==="L"?1080:1248;
+  var ps=Math.max(.5,Math.min(1.35,(sw*.96)/c.offsetWidth,(sh*.94)/c.offsetHeight));
+  pop.style.setProperty("--ps",(ps*kStage).toFixed(4));
+  /* Figma blur 7.5 is in frame units: 1x frame on desktop, 375 frame = 2x stage on mobile */
+  var bl="blur("+((lay==="L"?7.5:15)*kStage).toFixed(2)+"px)";
+  pop.style.webkitBackdropFilter=bl; pop.style.backdropFilter=bl;
+}
+function exit(){
+  try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
+  console.log("[WB] ExitApi not available (local preview)");
+}
+pop.querySelector(".cta").addEventListener("click",function(){sfx("tap"); exit();});
+
+/* fit: stage is contained in the viewport; orientation picks the layout */
+function fit(){
+  var w=window.innerWidth||document.documentElement.clientWidth, h=window.innerHeight||document.documentElement.clientHeight;
+  lay=w>h?"L":"P"; document.body.className=lay;
+  var sw=lay==="L"?1920:750, sh=lay==="L"?1080:1248;
+  kStage=Math.min(w/sw,h/sh);
+  stage.style.transform="scale("+kStage+")";
+  /* fade the stage into the blurred backdrop on the letterboxed sides, so there is no hard seam */
+  var bars=w/sw>h/sh?"to right":"to bottom", gap=(w/sw>h/sh?w-sw*kStage:h-sh*kStage)>2;
+  var m=gap?"linear-gradient("+bars+",transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)":"none";
+  stage.style.webkitMaskImage=m; stage.style.maskImage=m;
+  placeAll(); if(ball._cup!==undefined)ballUnder(ball._cup);
+  sizePop();
+}
+window.addEventListener("resize",fit); window.addEventListener("orientationchange",function(){setTimeout(fit,120)});
+fit();
+/* preview only: #pop opens the pop-up at once, #pick skips to the choice */
+if(/pop/.test(location.hash)){state="won"; openPop();}
+else if(/pick/.test(location.hash)){state="pick"; cupsEl.className="pick"; pill.className="abs on";}
+else intro();
+})();
+</script>
+</body>
+</html>

@@ -84,3 +84,86 @@ python -I google-ads/build/build.py </dev/null               # out/preview.html 
 - License shown on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
 
 Not verified locally: `exitapi.js` returns 200, but `window.ExitApi` stays undefined outside Google's ad container, so the CTA only logs to the console in a local preview. Run the zip through the HTML5 validator in Google Ads before launch.
+
+---
+
+# WinBoss "AlbaNeagra" cups - Google Ads HTML5 playable
+
+Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080, Mobile 375x624, pop-up, BG symbols with the cup and the ball).
+
+## Flow
+
+- On load the middle cup lifts and shows the 200 ROTIRI ball, then covers it.
+- AMESTECĂ shuffles the cups (7 swaps, one cup passes behind, the other in front).
+- The pill "Alege paharul câștigător!" appears; whichever cup the player taps is lifted and the ball is under it.
+- The pop-up shows AI CÂȘTIGAT 200 ROTIRI FĂRĂ DEPUNERE, a REVENDICĂ BONUSUL button that calls `ExitApi.exit()`, and the licence. No close button.
+- Sound: synthesised with Web Audio at runtime (no audio files in the zip): a tap on AMESTECĂ, a whoosh per swap, a knock when the cups stop, a lift and a win chime on the pick, a fanfare when the pop-up opens. The audio context is created on the first tap, so the intro is silent (Google, support.google.com/google-ads/answer/9981650: "Sound should not be enabled before the user interacts with a Playable ad."). A 44px speaker button at the top right mutes and unmutes.
+- Portrait uses the Mobile layout at 2x (750x1248), landscape the Desktop layout (1920x1080); the stage is scaled to fit, the blurred background fills the letterbox and the stage edge fades into it.
+
+## Files
+
+- `google-ads-cups/index.html` - the playable, every asset inlined.
+- `google-ads-cups/winboss-cups-google-playable.zip` - the upload file (`index.html` at the zip root), about 0.9 MB.
+- `google-ads-cups/build/` - `template.html`, `build.py`, `prep_assets.py`, `compose_offer.py` and the prepared `assets/`.
+
+## Rebuild
+
+```sh
+python -I google-ads-cups/build/compose_offer.py _src/cups/offer500_2x_t.png _src/cups/offer200_2x.png </dev/null
+python -I google-ads-cups/build/render_logo_mob.py </dev/null   # mobile logo, its own artwork (157x35 at 1x)
+python -I google-ads-cups/build/prep_assets.py </dev/null
+python -I google-ads-cups/build/build.py </dev/null    # writes index.html + zip; #pick or #pop in the URL skip ahead
+```
+
+How the assets were made (sources in `_src/cups`, gitignored):
+- Background without cups: the BG symbols have the cups baked in, so a detached copy was placed on a temporary Figma page, the cups hidden, exported (desktop 1x, mobile 2x), and the page deleted.
+- Exports must come from a page whose background is transparent; on a page with a grey background Figma flattens the PNG onto it.
+- Ball: its text is DM Sans (available in Figma), so "500" was edited to "200" on the copy before export.
+- Pop-up offer: Gotham Pro is not available in Figma, so `compose_offer.py` redraws "200" with the local Gotham Pro Bold at the measured size of the Figma "500" and copies its gradient row by row.
+- Cup shadow: in Figma "chadow under cup" is a black ellipse in blend mode saturation, so it only greys the platform. A transparent export flattens it to a black ring, so `prep_assets.py` removes it from `cup.png` (alpha from the raw cup fill `cup_body_raw.png`) and the template draws it as its own element with `mix-blend-mode:saturation`.
+- Fonts: Spectral 600/800 (title, pill) and Montserrat 900 (buttons) as subset woff2. Logo and licence come from the InGame build.
+
+## Google Ads requirements
+
+- `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
+- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480.
+- One file in the zip, about 0.9 MB (limit 5 MB). The only external request is `exitapi.js`.
+- Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
+
+Not verified locally: `window.ExitApi` stays undefined outside Google's ad container, so in a local preview the CTA only logs to the console. Run the zip through the HTML5 validator in Google Ads before launch.
+
+---
+
+# WinBoss "DoubleWheels" - Google Ads version (App campaigns, HTML5 playable)
+
+Built from the TikTok `index.html` by `build_google_ads.py`, so both stay identical in look and flow. After changing `index.html`, rebuild:
+
+```sh
+python build_google_ads.py </dev/null
+```
+
+Output:
+
+- `google-ads-doublewheels/index.html` — the Google Ads playable (`google-ads/` is the InGame slot playable).
+- `winboss-playable-google-ads.zip` — the upload file (`index.html` at the zip root, no `config.json`).
+
+What the build changes against the TikTok version:
+
+- Removes the TikTok Playable SDK script and loads Google's ExitApi in `<head>` (`https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js`).
+- Adds `<meta name="ad.orientation" content="portrait,landscape">` and `<meta name="ad.size" content="width=320,height=480">`.
+- Landscape layout from Figma (WB, page LP DoubleWheels, frame `45:1388` desktop 1920x1080, pop-ups `45:2340` / `45:2373`): when the screen is wider than tall the stage becomes 1920x1080 with the Figma background `45:2303` (`google-ads-doublewheels/src/bg_land.webp`). Counter top left, logo top centre, licence strip bottom centre (same image as the InGame playable), title under the logo, blue wheel centred, red wheel half visible bottom right until the second spin, dog left, crown right, ÎNVÂRTE 489x120. Pop-up card 630x380 at (645,350); the final card (300 + 7 minute) and JOACĂ ACUM are centred together. Each button has an invisible 8px rim so the tap area stays at least 44 px at 667x375. Portrait is unchanged.
+- In landscape the pop-up blurs the layers behind it with `filter: blur` instead of `backdrop-filter`, which mirrored the title into the lower half of the pop-up in Chrome.
+- Pop-up offer block (both pop-ups): 300, ROTIRI and GRATUITE in embedded Montserrat 700 (`google-ads-doublewheels/src/M700.woff2`, the InGame subset). GRATUITE is set smaller so its letters are exactly as wide as ROTIRI, and ROTIRI + 6px + GRATUITE are exactly as tall as 300 (ROTIRI 41.15px, GRATUITE 27.24px, from ink metrics measured in Chrome; sizes are computed in `offer_css()`). Checked on pixels: differences under 0.6px. Final pop-up: DE ROTIRI GRATUITE is bold at 21.35px so it is exactly as wide as 7 MINUTE (46px), 20px below it, both centred on the card.
+- The CTA (JOACĂ ACUM button and the final popup) calls `ExitApi.exit()`.
+- Background music, generated in WebAudio (no audio file, so no music licence; Epidemic Sound's Creator plan covers personal content only): a 4-bar loop C - Am - F - G at 124 BPM (about 7.7 s) of bass, plucked arpeggio, soft hi-hat and a bell each bar. It starts on the first tap, drops to 60% while a wheel spins and to 25% under the win fanfare, and stops while the ad is hidden. A 44x44 mute button sits in the top-right corner of the viewport (outside the scaled stage); it silences the music, the tick and the fanfare. Google only: TikTok keeps tick + fanfare without music.
+- Copy: "300 ROTIRI GRATUITE" instead of "GRATIS" in both popups (Google only; TikTok keeps GRATIS).
+- Rewrites self-closing SVG tags (`<path ... />`) with explicit end tags, in the page and inside the 4 SVG images embedded as data URIs (770 tags); Google rejects inline ending tags. The rewritten images render pixel-identical to the originals.
+- Keeps both `ad.orientation` and `ad.size`: when both are present Google uses `ad.orientation`, and its "missing a primary .HTML file" error looks for an `ad.size` tag (support.google.com/google-ads/answer/12771973).
+- Strips the QA-only `?debug=1` and `?overlay=1` blocks (the overlay referenced `_src/` files that are not in the zip).
+- Fails the build if any other external URL appears, a self-closing tag is left, or the zip is over 5 MB.
+
+Google requirements (support.google.com/google-ads/answer/9981650): zip at most 5 MB and 512 files, UTF-8, orientation meta tag, ExitApi for the exit, no external requests except the ExitApi (and Google-hosted fonts/libraries), sound only after the first tap (already the case: WebAudio starts on the first tap).
+
+HTML5/Playable ads cannot serve in App campaigns for pre-registration or for engagement; use an App campaign for installs.
+
+Check before launch: Google Ads policy restricts gambling ads (certification per target country, here Romania). Not verified against the policy page when this build was made.
