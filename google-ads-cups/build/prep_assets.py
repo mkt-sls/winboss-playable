@@ -6,6 +6,8 @@ Sources (Figma file WB, page 46:3434 "AlbaNeagra"):
   bg_mob_nocups_2x.png 46:3562 bg Default mobile at 2x (750x1248), cups hidden
   cup_t.png            46:3617 cup (desktop), 432x431, transparent
   ball200_t.png        46:3545 ball with its DM Sans text set to 200, 3x (390x390)
+  cup_body_raw.png     46:3619 cup image fill (1024x1024), alpha source for removing the baked shadow
+  logo_mob_2x.png      46:3459 mobile logo, rendered by render_logo_mob.py
   offer200_2x.png      46:3473 pop-up offer at 2x, "500" redrawn as "200" by compose_offer.py
 Logo, license and Montserrat come from the InGame build (google-ads/build/assets).
 """
@@ -30,7 +32,18 @@ def png(src, dst, size=None):
 
 jpg('bg_desk_nocups.png', 'bg_land.jpg', 80)
 jpg('bg_mob_nocups_2x.png', 'bg_port.jpg', 82)
-png('cup_t.png', 'cup.png')
+# cup without its "chadow under cup": in Figma that ellipse is black with blend mode saturation, so on
+# the scene it only desaturates the platform; a transparent export flattens it to a black ring instead.
+# The template draws it as its own element (mix-blend-mode:saturation). The shadow is pure black, so the
+# premultiplied colour of the export is the cup's alone: colour = premult / cup alpha, alpha = raw cup alpha.
+import numpy as np
+cup = np.asarray(Image.open(os.path.join(SRC, 'cup_t.png')).convert('RGBA')).astype(np.float32)
+body = np.asarray(Image.open(os.path.join(SRC, 'cup_body_raw.png')).convert('RGBA')
+                  .resize((432, 432), Image.LANCZOS).crop((0, 0, 432, 431))).astype(np.float32)
+ab = body[..., 3:4]
+rgb = np.where(ab > 0, cup[..., :3] * (cup[..., 3:4] / 255) / np.maximum(ab, 1) * 255, 0)
+Image.fromarray(np.dstack([rgb.clip(0, 255), ab]).round().astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'cup.png'), 'PNG', optimize=True)
+png('logo_mob_2x.png', 'logo_mob.png')
 png('ball200_t.png', 'ball.png', (260, 260))
 png('offer200_2x.png', 'offer.png')
 for n in ('logo.png', 'license.png'):

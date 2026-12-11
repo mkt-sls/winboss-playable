@@ -94,6 +94,7 @@ Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080
 
 ```sh
 python -I google-ads-cups/build/compose_offer.py _src/cups/offer500_2x_t.png _src/cups/offer200_2x.png </dev/null
+python -I google-ads-cups/build/render_logo_mob.py </dev/null   # mobile logo, its own artwork (157x35 at 1x)
 python -I google-ads-cups/build/prep_assets.py </dev/null
 python -I google-ads-cups/build/build.py </dev/null    # writes index.html + zip; #pick or #pop in the URL skip ahead
 ```
@@ -103,6 +104,7 @@ How the assets were made (sources in `_src/cups`, gitignored):
 - Exports must come from a page whose background is transparent; on a page with a grey background Figma flattens the PNG onto it.
 - Ball: its text is DM Sans (available in Figma), so "500" was edited to "200" on the copy before export.
 - Pop-up offer: Gotham Pro is not available in Figma, so `compose_offer.py` redraws "200" with the local Gotham Pro Bold at the measured size of the Figma "500" and copies its gradient row by row.
+- Cup shadow: in Figma "chadow under cup" is a black ellipse in blend mode saturation, so it only greys the platform. A transparent export flattens it to a black ring, so `prep_assets.py` removes it from `cup.png` (alpha from the raw cup fill `cup_body_raw.png`) and the template draws it as its own element with `mix-blend-mode:saturation`.
 - Fonts: Spectral 600/800 (title, pill) and Montserrat 900 (buttons) as subset woff2. Logo and licence come from the InGame build.
 
 ## Google Ads requirements

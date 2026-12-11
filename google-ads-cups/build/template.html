@@ -30,9 +30,10 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
 /* ---------- header ---------- */
 #logo{z-index:5}
 .L #logo{left:807px;top:73px;width:305px;height:71px}
-.P #logo{left:217px;top:70px;width:314px;height:73px}
+.P #logo,.L #logoM{display:none}
+.P #logoM{z-index:5;left:219px;top:70px;width:314px;height:70px}
 #title{z-index:5;font-weight:800;text-transform:uppercase;text-align:center;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.L #title{left:101px;top:417px;width:883px;font-size:71.93px;line-height:89.92px}
+.L #title{left:101px;top:450px;width:883px;font-size:71.93px;line-height:89.92px}
 .P #title{left:34px;top:224px;width:684px;font-size:57.63px;line-height:72.04px}
 #title span{display:block}
 
@@ -50,6 +51,12 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
 .pick .cup img{animation:bob 1.6s ease-in-out infinite}
 .pick .cup:nth-child(2) img{animation-delay:-.53s}.pick .cup:nth-child(3) img{animation-delay:-1.06s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+/* "chadow under cup": a black blurred ellipse with blend mode saturation, so it greys the platform under the cup
+   instead of blackening it. Kept outside .cup (a transformed element isolates blending). */
+.shd{position:absolute;left:0;top:0;border-radius:50%;background:#000;mix-blend-mode:saturation;pointer-events:none;transition:opacity .3s}
+.L .shd{width:266px;height:110px;filter:blur(5px)}
+.P .shd{width:210px;height:87px;filter:blur(3.94px)}
+.shd.off{opacity:0}
 #ball{opacity:0;transform:scale(.6);transition:opacity .2s,transform .45s cubic-bezier(.2,1.5,.4,1)}
 .L #ball{width:130px;height:130px}
 .P #ball{width:103px;height:103px}
@@ -57,8 +64,8 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
 #ball.win{filter:drop-shadow(0 0 22px rgba(255,236,170,.9))}
 
 /* ---------- button + hint pill ---------- */
-#shade{z-index:1;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(1,21,61,.95),rgba(1,21,61,0))}
-.P #shade{left:-108px;top:800px;width:966px;height:230px}
+#shade{z-index:92;pointer-events:none;border-radius:50%;background:#01153d}
+.P #shade{left:-108px;top:824px;width:941.3px;height:180px;filter:blur(49.18px)}
 .L #shade{display:none}
 .btn{display:block;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:14px;background:var(--btngold);
 color:#000;font:900 40px/1 "WB","Montserrat",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;
@@ -70,7 +77,7 @@ box-shadow:0 0 3px rgba(0,0,0,.25),0 10px 30px rgba(247,195,96,.35);animation:pu
 .P #mix{left:135px;top:861px;width:480px;height:104px;font-size:44px}
 /* tap target >= 44 css px even at 480x320 (stage x0.25): invisible padding around the button */
 #mix::after{content:"";position:absolute;left:-30px;right:-30px;top:-44px;bottom:-44px}
-#pill{z-index:6;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none;
+#pill{z-index:96;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none;
 display:flex;align-items:center;justify-content:center;font-weight:600;white-space:nowrap;
 background:rgba(0,0,0,.05);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
 border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12)}
@@ -84,11 +91,11 @@ border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,2
 .P #lic{left:115px;top:1176px;width:520px;height:23.8px}
 
 /* ---------- pop-up (Figma 46:3470): outside #stage so a letterboxed stage never clips its sides ---------- */
-#pop{position:fixed;inset:0;z-index:40;display:none;opacity:0;background:rgba(0,21,55,.2);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);transition:opacity .35s}
+#pop{position:fixed;inset:0;z-index:40;display:none;opacity:0;background:rgba(0,21,55,.2);transition:opacity .35s}
 #pop.show{display:block}
 #pop.vis{opacity:1}
 .card{position:absolute;left:50%;top:50%;width:630px;padding:59px 24px 34px;text-align:center;border-radius:15px;
-background:rgba(0,33,64,.8);border:1px solid #e1be76;box-shadow:0 4px 100px rgba(249,238,197,.55);
+background:rgba(0,33,64,.8);border:1px solid #e1be76;box-shadow:0 4px 50px #f9eec5;
 transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
 #pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
 .card .offer{width:579px;height:227px;margin:0 auto}
@@ -103,9 +110,11 @@ transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform
 <div id="backdrop"></div>
 <div id="stage">
   <img id="logo" class="abs" alt="WinBoss" src="{{img:logo.png}}">
+  <img id="logoM" class="abs" alt="WinBoss" src="{{img:logo_mob.png}}">
   <div id="title" class="abs"><span>Alege un pahar și</span><span>vezi ce ai câștigat</span></div>
   <div id="shade" class="abs"></div>
   <img id="ball" class="abs" alt="200 rotiri" src="{{img:ball.png}}">
+  <div class="shd"></div><div class="shd"></div><div class="shd"></div>
   <div id="cups">
     <div class="cup" role="button" aria-label="Paharul 1"><img alt="" src="{{img:cup.png}}"></div>
     <div class="cup" role="button" aria-label="Paharul 2"><img alt="" src="{{img:cup.png}}"></div>
@@ -128,19 +137,25 @@ transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform
 /* stage-unit geometry per layout. slots = cup top-left in the Figma frames (46:3505 / 46:3562 x2);
    ball = offset of the 130px ball from its cup's top-left, from the "1500" state (46:3527) */
 var GEO={
-  L:{slots:[[871,491],[1162,409],[1446,491]],ball:[165,301],arc:120},
-  P:{slots:[[14,528],[202,452],[386,534]],ball:[130,237],arc:95}
+  L:{slots:[[871,491],[1162,409],[1446,491]],ball:[165,301],arc:120,shd:[85,297]},
+  P:{slots:[[14,528],[202,452],[386,534]],ball:[130,237],arc:95,shd:[67,234]}
 };
 var stage=document.getElementById("stage"), cupsEl=document.getElementById("cups");
 var cups=Array.prototype.slice.call(document.querySelectorAll(".cup"));
 var ball=document.getElementById("ball"), mix=document.getElementById("mix"), pill=document.getElementById("pill");
 var pop=document.getElementById("pop");
+var shd=Array.prototype.slice.call(document.querySelectorAll(".shd"));
 var slotOf=[0,1,2];           /* slotOf[cup] = slot index */
 var state="intro", kStage=1, lay="P";
 var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function z(y){return 10+Math.round(y/10)}
-function place(i,x,y){cups[i].style.transform="translate("+x+"px,"+y+"px)"; cups[i].style.zIndex=z(y);}
+function move(i,x,y,zi){
+  var o=GEO[lay].shd;
+  cups[i].style.transform="translate("+x+"px,"+y+"px)"; cups[i].style.zIndex=zi;
+  shd[i].style.left=(x+o[0])+"px"; shd[i].style.top=(y+o[1])+"px"; shd[i].style.zIndex=zi-2;
+}
+function place(i,x,y){move(i,x,y,z(y))}
 function placeAll(){
   var g=GEO[lay];
   cups.forEach(function(c,i){var s=g.slots[slotOf[i]]; place(i,s[0],s[1]);});
@@ -150,8 +165,8 @@ function ballUnder(i){
   ball.style.left=(s[0]+g.ball[0])+"px"; ball.style.top=(s[1]+g.ball[1])+"px"; ball.style.zIndex=z(s[1])-1;
   ball._cup=i;
 }
-function lift(i){cups[i].classList.remove("down"); cups[i].classList.add("up");}
-function lower(i){cups[i].classList.remove("up"); cups[i].classList.add("down");}
+function lift(i){cups[i].classList.remove("down"); cups[i].classList.add("up"); shd[i].classList.add("off");}
+function lower(i){cups[i].classList.remove("up"); cups[i].classList.add("down"); shd[i].classList.remove("off");}
 function later(ms,f){setTimeout(f,RM?Math.min(ms,250):ms)}
 
 /* 1. show the ball under the middle cup, then cover it */
@@ -183,8 +198,7 @@ function swap(a,b,dur,done){
     /* a travels behind (up), b travels in front (down) */
     var ax=sa[0]+(sb[0]-sa[0])*e, ay=sa[1]+(sb[1]-sa[1])*e-arc*.55;
     var bx=sb[0]+(sa[0]-sb[0])*e, by=sb[1]+(sa[1]-sb[1])*e+arc*.25;
-    cups[a].style.transform="translate("+ax+"px,"+ay+"px)"; cups[a].style.zIndex=20;
-    cups[b].style.transform="translate("+bx+"px,"+by+"px)"; cups[b].style.zIndex=90;
+    move(a,ax,ay,20); move(b,bx,by,90);
     if(t<1)requestAnimationFrame(frame);
     else{var s=slotOf[a]; slotOf[a]=slotOf[b]; slotOf[b]=s; placeAll(); done();}
   }
@@ -208,6 +222,9 @@ function sizePop(){
   var c=pop.firstElementChild, sw=lay==="L"?1920:750, sh=lay==="L"?1080:1248;
   var ps=Math.max(.5,Math.min(1.35,(sw*.96)/c.offsetWidth,(sh*.94)/c.offsetHeight));
   pop.style.setProperty("--ps",(ps*kStage).toFixed(4));
+  /* Figma blur 7.5 is in frame units: 1x frame on desktop, 375 frame = 2x stage on mobile */
+  var bl="blur("+((lay==="L"?7.5:15)*kStage).toFixed(2)+"px)";
+  pop.style.webkitBackdropFilter=bl; pop.style.backdropFilter=bl;
 }
 function exit(){
   try{ if(window.ExitApi&&typeof ExitApi.exit==="function"){ExitApi.exit();return;} }catch(e){}
