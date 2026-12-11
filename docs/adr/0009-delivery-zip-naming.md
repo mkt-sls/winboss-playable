@@ -8,6 +8,6 @@ Zips were renamed by hand after the build, so a rebuild brought the old name bac
 ## Decision
 - Name: `<ticket> - [Winboss][HTML5][Ads] - <Name>.zip`, set in `ZIP_NAME` in `build.py`. Never rename by hand.
 - DoubleWheels fixed on 2026-12-11: `build_google_ads.py` writes `google-ads-doublewheels/32583 - [Winboss][HTML5][Ads] - 2 Wheels.zip` (same index.html as the hand-renamed copy).
-- Known tickets: 32583 2 Wheels, 32584 InGame, 32585 Cups, 32586 GiftBox, 32587 Cards.
+- Known tickets: 32583 2 Wheels, 32584 InGame, 32585 Cups, 32586 GiftBox, 32587 Cards, 32589 ScratchCard.
 - The zip sits next to `index.html` in `google-ads-<name>/`, never in the repo root.
 - Ask for the ticket number with the brief.
