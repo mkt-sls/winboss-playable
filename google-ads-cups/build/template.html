@@ -105,8 +105,8 @@ border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,2
 background:rgba(0,33,64,.8);border:1px solid #e1be76;box-shadow:0 4px 50px #f9eec5;
 transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
 #pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
-/* offer.png is 1221x454 (align_offer.py): fills the card's 582px inner width */
-.card .offer{width:582px;height:216.4px;margin:0 auto}
+/* offer.png = Figma "Txt V6" (41:498), 1123x385 at 2x (render_offer_v6.py): fills the card's 582px inner width */
+.card .offer{width:582px;height:199.5px;margin:0 auto}
 .card .btn{display:inline-block;margin:36px auto 0;padding:30px 56px;font-size:34px;white-space:nowrap;position:relative}
 /* visual button stays compact; invisible padding keeps the tap target >= 44px even at 480x320 */
 .card .btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
@@ -141,7 +141,7 @@ display:flex;align-items:center;justify-content:center;-webkit-appearance:none;a
 <button id="snd" aria-label="Sunet oprit / pornit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e3b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f3e3b3"></path><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button>
 <div id="pop">
   <div class="card">
-    <img class="offer" alt="Ai câștigat 200 rotiri fără depunere" src="{{img:offer.png}}">
+    <img class="offer" alt="200 rotiri fără depunere + 2 min. rotiri și 25 RON freebet" src="{{img:offer.png}}">
     <button class="btn cta">Revendică bonusul</button>
     <img class="lic2" alt="" src="{{img:license.png}}">
   </div>
