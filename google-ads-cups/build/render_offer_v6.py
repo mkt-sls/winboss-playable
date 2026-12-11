@@ -23,7 +23,10 @@ html,body{{margin:0;background:transparent}}
 #o{{display:inline-flex;flex-direction:column;align-items:center;gap:30.136px;width:881.835px;padding:6px 0}}
 .r1{{display:flex;gap:18.835px;align-items:center;justify-content:center;font:700 161.981px/normal GP,GB;letter-spacing:-8.099px;white-space:nowrap}}
 .r1 span,.fd{{text-box:trim-both cap alphabetic}}
-.r1 span{{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}}
+.r1 span{{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:.1em 0;margin:-.1em 0}}
+/* padding: the gold is painted only inside the span's box, and text-box-trim cuts that box at cap height, so the
+   round overshoot of 2, 0 and O (above cap height and below the baseline) was cut flat. The padding gives the
+   gold room there; the equal negative margin keeps the trimmed layout (113px row) unchanged. */
 .fd{{font:700 75.34px/normal GP,GB;color:#fff;text-transform:uppercase;text-align:center}}
 .chip{{position:relative;display:flex;align-items:center;padding:11.721px 21.488px;border:1.465px solid #ffffff80;border-radius:97.672px;
 background:linear-gradient(180deg,#ffffff29,#ffffff0d);box-shadow:inset 0 .977px 0 #ffffff33;font:800 39.069px/1 MX;color:#fff;white-space:nowrap}}

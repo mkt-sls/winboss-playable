@@ -54,6 +54,13 @@ background:linear-gradient(180deg,rgba(1,21,61,0) 76%,rgba(1,21,61,.05) 82%,rgba
 .L .cup.up .ci{transform:translate(74px,-64px) rotate(25deg)}
 .P .cup.up .ci{transform:translate(58px,-50px) rotate(25deg)}
 .cup.down .ci{transition:transform .42s cubic-bezier(.55,0,.75,.4)}
+/* tap area = the drawn cup, not its 432x431 box. The art fills only x 92-343, y 54-398 of that box (cup.png
+   alpha), and the boxes of neighbouring cups overlap: the front cups' boxes lie on top of the back cup's sides,
+   so a tap on the left side of the middle cup lifted the left cup. .cup takes no taps; its ::after, clipped to
+   the cup's outline, does (a tap on a pseudo-element counts as a tap on its cup; clip-path also clips hit
+   testing). The polygon is cup.png's alpha > 128 outline every 12px (cup_hit_poly.py); regenerate it if the cup changes. */
+.cup{pointer-events:none}
+.cup::after{content:"";position:absolute;inset:0;pointer-events:auto;clip-path:polygon(45.4% 12.5%,34.5% 15.3%,31.0% 18.1%,28.7% 20.9%,27.3% 23.7%,26.2% 26.5%,25.5% 29.2%,24.8% 32.0%,24.1% 34.8%,23.6% 37.6%,23.1% 40.4%,22.7% 43.2%,22.5% 45.9%,22.2% 48.7%,22.0% 51.5%,21.8% 54.3%,21.5% 57.1%,21.5% 59.9%,21.5% 62.6%,21.3% 65.4%,21.3% 68.2%,21.3% 71.0%,21.3% 73.8%,21.5% 76.6%,21.5% 79.4%,22.5% 82.1%,24.5% 84.9%,28.5% 87.7%,35.2% 90.5%,45.8% 92.3%,54.6% 92.3%,65.3% 90.5%,72.5% 87.7%,76.4% 84.9%,78.7% 82.1%,79.4% 79.4%,79.6% 76.6%,79.6% 73.8%,79.6% 71.0%,79.6% 68.2%,79.6% 65.4%,79.6% 62.6%,79.4% 59.9%,79.4% 57.1%,79.2% 54.3%,79.2% 51.5%,78.9% 48.7%,78.5% 45.9%,78.2% 43.2%,77.8% 40.4%,77.3% 37.6%,76.9% 34.8%,76.2% 32.0%,75.7% 29.2%,74.8% 26.5%,73.8% 23.7%,72.2% 20.9%,69.9% 18.1%,66.4% 15.3%,56.2% 12.5%)}
 .pick .cup{cursor:pointer}
 .pick .cup .ci{animation:bob 1.6s ease-in-out infinite}
 .pick .cup:nth-child(2) .ci{animation-delay:-.53s}.pick .cup:nth-child(3) .ci{animation-delay:-1.06s}
@@ -105,8 +112,10 @@ border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,2
 background:rgba(0,33,64,.8);border:1px solid #e1be76;box-shadow:0 4px 50px #f9eec5;
 transform:translate(-50%,-50%) scale(calc(var(--ps,1)*.82));transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
 #pop.vis .card{transform:translate(-50%,-50%) scale(var(--ps,1))}
-/* offer.png = Figma "Txt V6" (41:498), 1123x385 at 2x (render_offer_v6.py): fills the card's 582px inner width */
-.card .offer{width:582px;height:199.5px;margin:0 auto}
+/* offer.png = Figma "Txt V6" (41:498), 1123x389 at 2x (render_offer_v6.py): fills the card's 582px inner width.
+   Its top 2px (4px at 2x) are the round overshoot of 2, 0 and O above cap height: margin-top -2px keeps the
+   cap line where Figma puts it */
+.card .offer{width:582px;height:201.6px;margin:-2px auto 0}
 .card .btn{display:inline-block;margin:36px auto 0;padding:30px 56px;font-size:34px;white-space:nowrap;position:relative}
 /* visual button stays compact; invisible padding keeps the tap target >= 44px even at 480x320 */
 .card .btn::after{content:"";position:absolute;left:-12px;right:-12px;top:-24px;bottom:-24px}
