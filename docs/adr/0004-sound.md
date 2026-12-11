@@ -16,6 +16,9 @@ Status: Accepted (2026-12-11), corrected the same day
 - No background music.
 - 44x44 mute button, fixed top-right of the viewport (safe-area aware), above the pop-up.
 
+## Ads already delivered
+Only ScratchCard has the iPhone silent fix. Cards, Cups, DoubleWheels, GiftBox and InGame (and the TikTok DoubleWheels) do not; on an iPhone on silent they are probably mute (reasoned from the code, not tested). All are uploaded and accepted, so they are **not rebuilt** (owner, 2026-12-11). They get the fix only if the client sends feedback or one is rebuilt for another reason.
+
 ## Errors this prevents
 - ScratchCard on iPhone: no sound at all, and none on silent (36fb17d).
 - ScratchCard (2026-12-11): sound started only on `pointerdown`. While the first finger scratched, the context stayed suspended, every scratch sound waited, and all of them played at once when the finger lifted, around the pop-up. Tap games did not show it because their `click` handler unlocks again before the first sound.
