@@ -72,6 +72,52 @@ Not verified locally: `exitapi.js` returns 200, but `window.ExitApi` stays undef
 
 ---
 
+# WinBoss "AlbaNeagra" cups - Google Ads HTML5 playable
+
+Built from the Figma file WB, page `46:3434` (LP "AlbaNeagra": Desktop 1920x1080, Mobile 375x624, pop-up, BG symbols with the cup and the ball).
+
+## Flow
+
+- On load the middle cup lifts and shows the 200 ROTIRI ball, then covers it.
+- AMESTECĂ shuffles the cups (7 swaps, one cup passes behind, the other in front).
+- The pill "Alege paharul câștigător!" appears; whichever cup the player taps is lifted and the ball is under it.
+- The pop-up shows AI CÂȘTIGAT 200 ROTIRI FĂRĂ DEPUNERE, a REVENDICĂ BONUSUL button that calls `ExitApi.exit()`, and the licence. No close button.
+- Portrait uses the Mobile layout at 2x (750x1248), landscape the Desktop layout (1920x1080); the stage is scaled to fit, the blurred background fills the letterbox and the stage edge fades into it.
+
+## Files
+
+- `google-ads-cups/index.html` - the playable, every asset inlined.
+- `google-ads-cups/winboss-cups-google-playable.zip` - the upload file (`index.html` at the zip root), about 0.9 MB.
+- `google-ads-cups/build/` - `template.html`, `build.py`, `prep_assets.py`, `compose_offer.py` and the prepared `assets/`.
+
+## Rebuild
+
+```sh
+python -I google-ads-cups/build/compose_offer.py _src/cups/offer500_2x_t.png _src/cups/offer200_2x.png </dev/null
+python -I google-ads-cups/build/render_logo_mob.py </dev/null   # mobile logo, its own artwork (157x35 at 1x)
+python -I google-ads-cups/build/prep_assets.py </dev/null
+python -I google-ads-cups/build/build.py </dev/null    # writes index.html + zip; #pick or #pop in the URL skip ahead
+```
+
+How the assets were made (sources in `_src/cups`, gitignored):
+- Background without cups: the BG symbols have the cups baked in, so a detached copy was placed on a temporary Figma page, the cups hidden, exported (desktop 1x, mobile 2x), and the page deleted.
+- Exports must come from a page whose background is transparent; on a page with a grey background Figma flattens the PNG onto it.
+- Ball: its text is DM Sans (available in Figma), so "500" was edited to "200" on the copy before export.
+- Pop-up offer: Gotham Pro is not available in Figma, so `compose_offer.py` redraws "200" with the local Gotham Pro Bold at the measured size of the Figma "500" and copies its gradient row by row.
+- Cup shadow: in Figma "chadow under cup" is a black ellipse in blend mode saturation, so it only greys the platform. A transparent export flattens it to a black ring, so `prep_assets.py` removes it from `cup.png` (alpha from the raw cup fill `cup_body_raw.png`) and the template draws it as its own element with `mix-blend-mode:saturation`.
+- Fonts: Spectral 600/800 (title, pill) and Montserrat 900 (buttons) as subset woff2. Logo and licence come from the InGame build.
+
+## Google Ads requirements
+
+- `exitapi.js` is a literal `<script>` in `<head>`; the CTA calls `ExitApi.exit()`.
+- `<meta name="ad.orientation" content="portrait,landscape">` plus `ad.size` 320x480.
+- One file in the zip, about 0.9 MB (limit 5 MB). The only external request is `exitapi.js`.
+- Licence on the game screen and in the pop-up: L1213823W001269, 18+, Joacă responsabil.
+
+Not verified locally: `window.ExitApi` stays undefined outside Google's ad container, so in a local preview the CTA only logs to the console. Run the zip through the HTML5 validator in Google Ads before launch.
+
+---
+
 # WinBoss "DoubleWheels" - Google Ads version (App campaigns, HTML5 playable)
 
 Built from the TikTok `index.html` by `build_google_ads.py`, so both stay identical in look and flow. After changing `index.html`, rebuild:
