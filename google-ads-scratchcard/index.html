@@ -282,10 +282,25 @@ function build(name){
     b.getChannelData(0).set(x); BUF[name]=b;}catch(e){}
   return BUF[name];
 }
+/* ADR-0004: the owner wants sound also when the iPhone is on silent. Safari mutes Web Audio on silent unless the
+   page's audio session is "playback": navigator.audioSession where Safari has it, otherwise a looping 10 ms
+   silent wav in an <audio> element (iOS only; on Android it would show a media notification) */
+var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), hush=null;
+function playback(){
+  try{if(navigator.audioSession){navigator.audioSession.type="playback";return;}}catch(e){}
+  if(!IOS)return;
+  if(!hush){hush=document.createElement("audio"); hush.loop=true; hush.setAttribute("playsinline","");
+    hush.src="data:audio/wav;base64,UklGRpYDAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YXIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";}
+  try{var p=hush.play(); if(p&&p.catch)p.catch(function(){});}catch(e){}
+}
+/* iOS starts a context for good only after a sound is started inside a gesture: a 1-sample silent buffer */
+function kick(){try{var s=AC.createBufferSource(); s.buffer=AC.createBuffer(1,1,22050); s.connect(AC.destination); s.start(0);}catch(e){}}
 function unlock(){
-  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  playback();
+  if(AC){if(AC.state!=="running"){AC.resume(); kick();}return;}
   var C=window.AudioContext||window.webkitAudioContext; if(!C)return;
   try{AC=new C(); master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);}catch(e){AC=null;return;}
+  kick();
   /* the first sounds now, the rest one per frame so the first tap does not stutter */
   build("tap"); build("scratch"); var rest=["whoosh","win","fanfare"];
   (function next(){if(rest.length){build(rest.shift()); setTimeout(next,16);}})();
@@ -296,7 +311,8 @@ function unlock(){
    then all the scratch sounds at once when the pop-up came) */
 function sfx(name,rate){
   if(!AC||muted||!build(name))return;
-  if(AC.state!=="running"&&Date.now()-lastGesture>400)return;
+  /* only "suspended" drops a sound: Safari also has an "interrupted" state, which must not silence everything */
+  if(AC.state==="suspended"&&Date.now()-lastGesture>400)return;
   try{
     var s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[name];
     if(rate)s.playbackRate.value=rate; g.gain.value=VOL[name];
@@ -314,7 +330,7 @@ sndBtn.addEventListener("click",function(e){
 var lastGesture=0;
 function gesture(e){if(e.type!=="pointerdown"||e.pointerType==="mouse")lastGesture=Date.now(); unlock();}
 ["pointerdown","pointerup","touchend","click","keydown"].forEach(function(t){document.addEventListener(t,gesture,true);});
-document.addEventListener("visibilitychange",function(){if(AC){document.hidden?AC.suspend():AC.resume();}});
+document.addEventListener("visibilitychange",function(){if(hush&&document.hidden)hush.pause(); if(AC){document.hidden?AC.suspend():AC.resume();}});
 
 /* ---------- pop-up ---------- */
 function openPop(){sfx("fanfare"); document.body.classList.add("won"); pop.className="show"; void pop.offsetHeight; sizePop(); pop.className="show vis";}
